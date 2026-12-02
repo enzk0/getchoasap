@@ -5,9 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.getchoasap.ui.theme.GetchoasapTheme
@@ -22,6 +28,12 @@ import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
+val sampleAlarms = listOf(
+    Alarm(id = 1, hour = 6, minute = 30, label = "Gym"),
+    Alarm(id = 2, hour = 7, minute = 30),
+    Alarm(id = 3, hour = 8, minute = 30, enabled = false),
+    Alarm(id = 4, hour = 9, minute = 30, label = "Deadlock tyme")
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,21 +43,13 @@ class MainActivity : ComponentActivity() {
             GetchoasapTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(modifier = Modifier.padding(innerPadding)) {
-                        Greeting(name = "Android")
                         ShowTime()
+                        AlarmList(sampleAlarms)
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello wow $name!",
-        modifier = modifier
-    )
 }
 
 @Composable
@@ -65,11 +69,36 @@ fun ShowTime(modifier: Modifier = Modifier) {
     )
 }
 
+@Composable
+fun AlarmRow(alarm: Alarm) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = alarm.describe(),
+            modifier = Modifier.weight(1f)
+        )
+        Switch(
+            checked = alarm.enabled,
+            onCheckedChange = { }
+        )
+    }
+}
+
+@Composable
+fun AlarmList(alarms: List<Alarm>, modifier: Modifier = Modifier) {
+    LazyColumn(modifier = modifier) {
+        items(alarms, key = { it.id }) { alarm ->
+            AlarmRow(alarm)
+        }
+    }
+}
 
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun AlarmListPreview() {
     GetchoasapTheme {
-        Greeting("Android")
+        AlarmList(sampleAlarms)
     }
 }
