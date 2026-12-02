@@ -1,0 +1,24 @@
+package com.example.getchoasap
+
+data class Alarm(
+    val id: Int,
+    val hour: Int,
+    val minute: Int = 0,
+    val label: String? = null,
+    val enabled: Boolean = true,
+) {
+    init {
+        require(hour in 0..23) { "hour must be 0..23, was $hour" }
+        require(minute in 0..59) { "minute must be 0..59, was $minute" }
+    }
+
+    val minutesOfDay: Int
+        get() = hour * 60 + minute
+
+    fun formatTime(): String = "%02d:%02d".format(hour, minute)
+
+    fun describe(): String {
+        val time = formatTime()
+        return label?.let { "$time – $it" } ?: time
+    }
+}
