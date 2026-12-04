@@ -25,6 +25,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -102,18 +103,11 @@ fun AlarmList(
 }
 
 @Composable
-fun AlarmScreen(modifier: Modifier = Modifier) {
-    val alarms = remember { sampleAlarms.toMutableStateList() }
-
+fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
     AlarmList(
-        alarms = alarms,
+        alarms = viewModel.alarms,
         modifier = modifier,
-        onToggle = { alarm, isOn ->
-            val index = alarms.indexOfFirst { it.id == alarm.id }
-            if (index != -1) {
-                alarms[index] = alarm.copy(enabled = isOn)
-            }
-        }
+        onToggle = viewModel::onToggle
     )
 }
 
