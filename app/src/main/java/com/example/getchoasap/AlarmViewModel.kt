@@ -14,8 +14,7 @@ class AlarmViewModel : ViewModel() {
     }
 
     fun addAlarm(hour: Int, min: Int) {
-        val newId = (alarms.maxOfOrNull { it.id } ?: 0) + 1
-        val newAlarm = Alarm(id = newId, hour = hour, minute = min)
+        val newAlarm = Alarm(hour = hour, minute = min)
         alarms.add(newAlarm)
     }
 }
