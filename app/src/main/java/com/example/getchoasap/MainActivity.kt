@@ -17,9 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +46,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(modifier = Modifier.padding(innerPadding)) {
                         ShowTime()
-                        AlarmList(sampleAlarms)
+                        AlarmScreen()
                     }
                 }
             }
@@ -70,7 +72,7 @@ fun ShowTime(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AlarmRow(alarm: Alarm) {
+fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -81,24 +83,44 @@ fun AlarmRow(alarm: Alarm) {
         )
         Switch(
             checked = alarm.enabled,
-            onCheckedChange = { }
+            onCheckedChange = { newValue -> onToggle(alarm, newValue) }
         )
     }
 }
 
 @Composable
-fun AlarmList(alarms: List<Alarm>, modifier: Modifier = Modifier) {
+fun AlarmList(
+    alarms: List<Alarm>,
+    modifier: Modifier = Modifier,
+    onToggle: (Alarm, Boolean) -> Unit
+) {
     LazyColumn(modifier = modifier) {
         items(alarms, key = { it.id }) { alarm ->
-            AlarmRow(alarm)
+            AlarmRow(alarm, onToggle)
         }
     }
+}
+
+@Composable
+fun AlarmScreen(modifier: Modifier = Modifier) {
+    val alarms = remember { sampleAlarms.toMutableStateList() }
+
+    AlarmList(
+        alarms = alarms,
+        modifier = modifier,
+        onToggle = { alarm, isOn ->
+            val index = alarms.indexOfFirst { it.id == alarm.id }
+            if (index != -1) {
+                alarms[index] = alarm.copy(enabled = isOn)
+            }
+        }
+    )
 }
 
 @Preview(showBackground = true)
 @Composable
 fun AlarmListPreview() {
     GetchoasapTheme {
-        AlarmList(sampleAlarms)
+        AlarmScreen()
     }
 }
