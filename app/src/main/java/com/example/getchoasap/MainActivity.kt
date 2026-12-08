@@ -21,12 +21,11 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -114,6 +113,7 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
     Button(onClick = { showDialog = true }) {
         Text("Add alarm")
     }
+    val alarms by viewModel.alarms.collectAsState()
     if (showDialog) {
         val timePickerState = rememberTimePickerState()
         AlertDialog(
@@ -133,7 +133,7 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
         )
     }
     AlarmList(
-        alarms = viewModel.alarms,
+        alarms = alarms,
         modifier = modifier,
         onToggle = viewModel::onToggle
     )

@@ -1,21 +1,28 @@
 package com.example.getchoasap
 
-import androidx.compose.runtime.toMutableStateList
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class AlarmViewModel : ViewModel() {
-    val alarms = sampleAlarms.toMutableStateList()
+class AlarmViewModel(application: Application) : AndroidViewModel(application) {
+    private val dao = AlarmDatabase.getInstance(application).alarmDao()
 
-    fun onToggle(alarm: Alarm, isOn: Boolean) {
-        val index = alarms.indexOfFirst { it.id == alarm.id }
-        if (index != -1) {
-            alarms[index] = alarm.copy(enabled = isOn)
+    val alarms = dao.getAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun addAlarm(hour: Int, min: Int) {
+        viewModelScope.launch {
+            dao.insert(Alarm(hour = hour, minute = min))
         }
     }
 
-    fun addAlarm(hour: Int, min: Int) {
-        val newAlarm = Alarm(hour = hour, minute = min)
-        alarms.add(newAlarm)
+    fun onToggle(alarm: Alarm, isOn: Boolean) {
+        viewModelScope.launch {
+            dao.update(alarm.copy(enabled = isOn))
+        }
     }
 }
 
