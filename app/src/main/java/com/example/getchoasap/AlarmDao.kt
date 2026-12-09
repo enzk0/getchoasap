@@ -13,7 +13,7 @@ interface AlarmDao {
     fun getAll(): Flow<List<Alarm>>
 
     @Insert
-    suspend fun insert(alarm: Alarm)
+    suspend fun insert(alarm: Alarm) : Long
 
     @Update
     suspend fun update(alarm: Alarm)

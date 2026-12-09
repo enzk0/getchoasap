@@ -15,8 +15,9 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addAlarm(hour: Int, min: Int) {
         viewModelScope.launch {
-            dao.insert(Alarm(hour = hour, minute = min))
-            scheduleTest(getApplication())
+            val alarm = Alarm(hour = hour, minute = min)
+            val alarmId = dao.insert(alarm).toInt()
+            scheduleAlarm(getApplication(), alarm.copy(id = alarmId))
         }
     }
 
