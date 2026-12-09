@@ -12,6 +12,9 @@ interface AlarmDao {
     @Query("SELECT * FROM Alarm ORDER BY hour, minute")
     fun getAll(): Flow<List<Alarm>>
 
+    @Query("SELECT * FROM ALARM WHERE enabled = 1")
+    suspend fun getEnabled(): List<Alarm>
+
     @Insert
     suspend fun insert(alarm: Alarm) : Long
 
