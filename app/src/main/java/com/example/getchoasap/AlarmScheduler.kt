@@ -19,3 +19,13 @@ fun scheduleAlarm(context: Context, alarm: Alarm) {
     manager.setAlarmClock(AlarmManager.AlarmClockInfo(time, pending), pending)
 
 }
+
+fun cancelAlarm(context: Context, alarm: Alarm) {
+    val intent = Intent(context, AlarmReceiver::class.java)
+    val pending = PendingIntent.getBroadcast(
+        context, alarm.id, intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    val manager = context.getSystemService(AlarmManager::class.java)
+    manager.cancel(pending)
+}

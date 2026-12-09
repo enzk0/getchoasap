@@ -24,6 +24,11 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     fun onToggle(alarm: Alarm, isOn: Boolean) {
         viewModelScope.launch {
             dao.update(alarm.copy(enabled = isOn))
+            if (isOn) {
+                scheduleAlarm(getApplication(), alarm)
+            } else {
+                cancelAlarm(getApplication(), alarm)
+            }
         }
     }
 }
