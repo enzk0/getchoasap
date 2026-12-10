@@ -2,6 +2,7 @@ package com.example.getchoasap
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.media.AudioAttributes
@@ -16,12 +17,21 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == "STOP") {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         val channel = NotificationChannel("alarm", "Alarms", NotificationManager.IMPORTANCE_HIGH)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+
+        val stop = Intent(this@AlarmService, AlarmService::class.java).setAction("STOP")
+        val stopPending = PendingIntent.getService(this@AlarmService, 0, stop, PendingIntent.FLAG_IMMUTABLE)
 
         val notification = NotificationCompat.Builder(this, "alarm")
             .setContentTitle("Alarm")
             .setSmallIcon(R.mipmap.ic_launcher)
+            .addAction(0, "Stop", stopPending)
             .build()
         startForeground(1, notification)
 
