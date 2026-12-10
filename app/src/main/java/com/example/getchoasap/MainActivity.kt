@@ -1,9 +1,14 @@
 package com.example.getchoasap
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -109,40 +114,50 @@ fun AlarmList(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
-    var showDialog by remember { mutableStateOf(false) }
-    Button(onClick = { showDialog = true }) {
-        Text("Add alarm")
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> Log.d("Perm", "notifications: $granted") }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
-    val alarms by viewModel.alarms.collectAsState()
-    if (showDialog) {
-        val timePickerState = rememberTimePickerState()
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            confirmButton = {
-                Button(onClick = {
-                    viewModel.addAlarm(
-                        timePickerState.hour,
-                        timePickerState.minute
-                    );
-                    showDialog = false
-                }) {
-                    Text("OK")
-                }
-            },
-            text = { TimePicker(state = timePickerState) }
+
+        var showDialog by remember { mutableStateOf(false) }
+        Button(onClick = { showDialog = true }) {
+            Text("Add alarm")
+        }
+        val alarms by viewModel.alarms.collectAsState()
+        if (showDialog) {
+            val timePickerState = rememberTimePickerState()
+            AlertDialog(
+                onDismissRequest = { showDialog = false },
+                confirmButton = {
+                    Button(onClick = {
+                        viewModel.addAlarm(
+                            timePickerState.hour,
+                            timePickerState.minute
+                        );
+                        showDialog = false
+                    }) {
+                        Text("OK")
+                    }
+                },
+                text = { TimePicker(state = timePickerState) }
+            )
+        }
+        AlarmList(
+            alarms = alarms,
+            modifier = modifier,
+            onToggle = viewModel::onToggle
         )
     }
-    AlarmList(
-        alarms = alarms,
-        modifier = modifier,
-        onToggle = viewModel::onToggle
-    )
-}
 
-@Preview(showBackground = true)
-@Composable
-fun AlarmListPreview() {
-    GetchoasapTheme {
-        AlarmScreen()
+    @Preview(showBackground = true)
+    @Composable
+    fun AlarmListPreview() {
+        GetchoasapTheme {
+            AlarmScreen()
+        }
     }
-}
