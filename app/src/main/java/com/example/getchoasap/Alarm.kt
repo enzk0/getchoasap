@@ -2,6 +2,7 @@ package com.example.getchoasap
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.time.DayOfWeek
 
 @Entity
 data class Alarm(
@@ -11,6 +12,7 @@ data class Alarm(
     val minute: Int = 0,
     val label: String? = null,
     val enabled: Boolean = true,
+    val days: Set<DayOfWeek> = emptySet(),
 ) {
     init {
         require(hour in 0..23) { "hour must be 0..23, was $hour" }

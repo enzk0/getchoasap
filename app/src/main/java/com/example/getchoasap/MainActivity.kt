@@ -40,13 +40,6 @@ import kotlinx.coroutines.delay
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
-val sampleAlarms = listOf(
-    Alarm(id = 1, hour = 6, minute = 30, label = "Gym"),
-    Alarm(id = 2, hour = 7, minute = 30),
-    Alarm(id = 3, hour = 8, minute = 30, enabled = false),
-    Alarm(id = 4, hour = 9, minute = 30, label = "Deadlock tyme")
-)
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
