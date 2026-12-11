@@ -28,10 +28,15 @@ class AlarmService : Service() {
         val stop = Intent(this@AlarmService, AlarmService::class.java).setAction("STOP")
         val stopPending = PendingIntent.getService(this@AlarmService, 0, stop, PendingIntent.FLAG_IMMUTABLE)
 
+        val openScreen = Intent(this@AlarmService, AlarmActivity::class.java)
+        val openScreenPending = PendingIntent.getActivity(this@AlarmService, 1, openScreen, PendingIntent.FLAG_IMMUTABLE)
+
         val notification = NotificationCompat.Builder(this, "alarm")
             .setContentTitle("Alarm")
             .setSmallIcon(R.mipmap.ic_launcher)
             .addAction(0, "Stop", stopPending)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setFullScreenIntent(openScreenPending, true)
             .build()
         startForeground(1, notification)
 
