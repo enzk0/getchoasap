@@ -26,6 +26,12 @@ data class Alarm(
 
     fun describe(): String {
         val time = formatTime()
-        return label?.let { "$time – $it" } ?: time
+        val baseText = label?.let { "$time – $it" } ?: time
+        if (days.isEmpty()){
+            return "$baseText"
+        } else {
+            val daysText = days.sorted().joinToString(", ") { it.name.take(3) }
+            return "$baseText $daysText"
+        }
     }
 }
