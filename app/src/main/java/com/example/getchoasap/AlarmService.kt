@@ -36,6 +36,7 @@ class AlarmService : Service() {
             .setSmallIcon(R.mipmap.ic_launcher)
             .addAction(0, "Stop", stopPending)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setContentIntent(openScreenPending)
             .setFullScreenIntent(openScreenPending, true)
             .build()
         startForeground(1, notification)
