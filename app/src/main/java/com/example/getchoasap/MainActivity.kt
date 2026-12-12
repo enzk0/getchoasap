@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -18,15 +19,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -79,9 +76,11 @@ fun ShowTime(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit) {
+fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(alarm) },
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -99,11 +98,12 @@ fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit) {
 fun AlarmList(
     alarms: List<Alarm>,
     modifier: Modifier = Modifier,
-    onToggle: (Alarm, Boolean) -> Unit
+    onToggle: (Alarm, Boolean) -> Unit,
+    onClick: (Alarm) -> Unit
 ) {
     LazyColumn(modifier = modifier) {
         items(alarms, key = { it.id }) { alarm ->
-            AlarmRow(alarm, onToggle)
+            AlarmRow(alarm, onToggle, onClick)
         }
     }
 }
@@ -124,7 +124,6 @@ fun DayPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
     val launcher = rememberLauncherForActivityResult(
@@ -138,39 +137,38 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
     }
 
     var showDialog by remember { mutableStateOf(false) }
+    var editingAlarm by remember { mutableStateOf<Alarm?>(null) }
     Button(onClick = { showDialog = true }) {
         Text("Add alarm")
     }
     val alarms by viewModel.alarms.collectAsState()
     if (showDialog) {
-        val timePickerState = rememberTimePickerState()
-        var selectedDays by remember { mutableStateOf(setOf<DayOfWeek>()) }
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            confirmButton = {
-                Button(onClick = {
-                    viewModel.addAlarm(
-                        timePickerState.hour,
-                        timePickerState.minute,
-                        selectedDays
-                    )
-                    showDialog = false
-                }) {
-                    Text("OK")
-                }
-            },
-            text = {
-                Column {
-                    TimePicker(state = timePickerState)
-                    DayPicker(selected = selectedDays, onChange = { selectedDays = it })
-                }
+        AlarmDialog(
+            alarm = null,
+            onDismiss = { showDialog = false },
+            onSave = { hour, minute, label, days ->
+                viewModel.addAlarm(hour, minute, days, label)
+                showDialog = false
+            }
+        )
+    }
+    editingAlarm?.let { alarm ->
+        AlarmDialog(
+            alarm = alarm,
+            onDismiss = { editingAlarm = null },
+            onSave = { hour, minute, label, days ->
+                viewModel.updateAlarm(
+                    alarm.copy(hour = hour, minute = minute, label = label, days = days)
+                )
+                editingAlarm = null
             }
         )
     }
     AlarmList(
         alarms = alarms,
         modifier = modifier,
-        onToggle = viewModel::onToggle
+        onToggle = viewModel::onToggle,
+        onClick = { editingAlarm = it }
     )
 }
 
