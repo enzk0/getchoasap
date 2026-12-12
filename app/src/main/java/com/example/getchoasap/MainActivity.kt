@@ -161,6 +161,10 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
                     alarm.copy(hour = hour, minute = minute, label = label, days = days)
                 )
                 editingAlarm = null
+            },
+            onDelete = {
+                viewModel.deleteAlarm(alarm)
+                editingAlarm = null
             }
         )
     }
