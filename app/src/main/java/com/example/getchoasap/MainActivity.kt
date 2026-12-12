@@ -127,13 +127,15 @@ fun DayPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
 @Composable
 fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
     val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> Log.d("Perm", "notifications: $granted") }
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results -> Log.d("Perm", "results: $results") }
 
     LaunchedEffect(Unit) {
+        val permissions = mutableListOf(Manifest.permission.CAMERA)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
         }
+        launcher.launch(permissions.toTypedArray())
     }
 
     var showDialog by remember { mutableStateOf(false) }
