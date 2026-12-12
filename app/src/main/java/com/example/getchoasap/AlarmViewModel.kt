@@ -33,6 +33,13 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun deleteAlarm(alarm: Alarm) {
+        viewModelScope.launch {
+            cancelAlarm(getApplication(), alarm)
+            dao.delete(alarm)
+        }
+    }
+
     fun onToggle(alarm: Alarm, isOn: Boolean) {
         viewModelScope.launch {
             dao.update(alarm.copy(enabled = isOn))
