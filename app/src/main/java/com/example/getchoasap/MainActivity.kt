@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
+import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -104,6 +108,22 @@ fun AlarmList(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DayPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
+    FlowRow {
+        for (day in DayOfWeek.values()) {
+            FilterChip(
+                selected = day in selected,
+                onClick = {
+                    onChange(if (day in selected) selected - day else selected + day)
+                },
+                label = { Text(day.name.take(3)) }
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
@@ -117,40 +137,47 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
         }
     }
 
-        var showDialog by remember { mutableStateOf(false) }
-        Button(onClick = { showDialog = true }) {
-            Text("Add alarm")
-        }
-        val alarms by viewModel.alarms.collectAsState()
-        if (showDialog) {
-            val timePickerState = rememberTimePickerState()
-            AlertDialog(
-                onDismissRequest = { showDialog = false },
-                confirmButton = {
-                    Button(onClick = {
-                        viewModel.addAlarm(
-                            timePickerState.hour,
-                            timePickerState.minute
-                        );
-                        showDialog = false
-                    }) {
-                        Text("OK")
-                    }
-                },
-                text = { TimePicker(state = timePickerState) }
-            )
-        }
-        AlarmList(
-            alarms = alarms,
-            modifier = modifier,
-            onToggle = viewModel::onToggle
+    var showDialog by remember { mutableStateOf(false) }
+    Button(onClick = { showDialog = true }) {
+        Text("Add alarm")
+    }
+    val alarms by viewModel.alarms.collectAsState()
+    if (showDialog) {
+        val timePickerState = rememberTimePickerState()
+        var selectedDays by remember { mutableStateOf(setOf<DayOfWeek>()) }
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.addAlarm(
+                        timePickerState.hour,
+                        timePickerState.minute,
+                        selectedDays
+                    )
+                    showDialog = false
+                }) {
+                    Text("OK")
+                }
+            },
+            text = {
+                Column {
+                    TimePicker(state = timePickerState)
+                    DayPicker(selected = selectedDays, onChange = { selectedDays = it })
+                }
+            }
         )
     }
+    AlarmList(
+        alarms = alarms,
+        modifier = modifier,
+        onToggle = viewModel::onToggle
+    )
+}
 
-    @Preview(showBackground = true)
-    @Composable
-    fun AlarmListPreview() {
-        GetchoasapTheme {
-            AlarmScreen()
-        }
+@Preview(showBackground = true)
+@Composable
+fun AlarmListPreview() {
+    GetchoasapTheme {
+        AlarmScreen()
     }
+}

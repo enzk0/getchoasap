@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 
 class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     private val dao = AlarmDatabase.getInstance(application).alarmDao()
@@ -13,9 +14,9 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     val alarms = dao.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun addAlarm(hour: Int, min: Int) {
+    fun addAlarm(hour: Int, min: Int, days: Set<DayOfWeek>) {
         viewModelScope.launch {
-            val alarm = Alarm(hour = hour, minute = min)
+            val alarm = Alarm(hour = hour, minute = min, days = days)
             val alarmId = dao.insert(alarm).toInt()
             scheduleAlarm(getApplication(), alarm.copy(id = alarmId))
         }
