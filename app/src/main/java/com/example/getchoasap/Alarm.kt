@@ -22,7 +22,11 @@ data class Alarm(
     val minutesOfDay: Int
         get() = hour * 60 + minute
 
-    fun formatTime(): String = "%02d:%02d".format(hour, minute)
+    fun formatTime(): String {
+        val hourOnClock = if (hour % 12 == 0) 12 else hour % 12
+        val period = if (hour < 12) "am" else "pm"
+        return "%02d:%02d %s".format(hourOnClock, minute, period)
+    }
 
     fun describe(): String {
         val time = formatTime()

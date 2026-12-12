@@ -13,10 +13,12 @@ import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimeScroll
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -30,8 +32,18 @@ fun AlarmDialog(
 ) {
     val timePickerState = rememberTimePickerState(
         initialHour = alarm?.hour ?: LocalTime.now().hour,
-        initialMinute = alarm?.minute ?: LocalTime.now().minute
+        initialMinute = alarm?.minute ?: LocalTime.now().minute,
+        is24Hour = false
     )
+    LaunchedEffect(timePickerState) {
+        var previousHour = timePickerState.hour
+        snapshotFlow { timePickerState.hour }.collect { currentHour ->
+            val newHour = flipPeriodAtTwelve(previousHour, currentHour)
+            previousHour = newHour
+            timePickerState.hour = newHour
+            timePickerState.hourInput = newHour
+        }
+    }
     var label by remember { mutableStateOf(alarm?.label ?: "") }
     var days by remember { mutableStateOf(alarm?.days ?: emptySet()) }
 
