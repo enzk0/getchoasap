@@ -14,11 +14,22 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     val alarms = dao.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun addAlarm(hour: Int, min: Int, days: Set<DayOfWeek>) {
+    fun addAlarm(hour: Int, min: Int, days: Set<DayOfWeek>, label: String? = null) {
         viewModelScope.launch {
-            val alarm = Alarm(hour = hour, minute = min, days = days)
+            val alarm = Alarm(hour = hour, minute = min, label = label, days = days)
             val alarmId = dao.insert(alarm).toInt()
             scheduleAlarm(getApplication(), alarm.copy(id = alarmId))
+        }
+    }
+
+    fun updateAlarm(alarm: Alarm) {
+        viewModelScope.launch {
+            dao.update(alarm)
+            if (alarm.enabled) {
+                scheduleAlarm(getApplication(), alarm)
+            } else {
+                cancelAlarm(getApplication(), alarm)
+            }
         }
     }
 
