@@ -9,12 +9,13 @@ import java.time.ZoneId
 
 
 fun scheduleAlarm(context: Context, alarm: Alarm) {
-    val intent = Intent(context, AlarmReceiver::class.java)
+    val intent = Intent(context, AlarmReceiver::class.java).putExtra("alarmId", alarm.id)
     val pending = PendingIntent.getBroadcast(
         context, alarm.id, intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
-    val time = nextTrigger(alarm, LocalDateTime.now()).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val time = nextTrigger(alarm, LocalDateTime.now()).atZone(ZoneId.systemDefault()).toInstant()
+        .toEpochMilli()
     val manager = context.getSystemService(AlarmManager::class.java)
     manager.setAlarmClock(AlarmManager.AlarmClockInfo(time, pending), pending)
 

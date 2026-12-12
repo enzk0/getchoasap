@@ -15,8 +15,11 @@ interface AlarmDao {
     @Query("SELECT * FROM ALARM WHERE enabled = 1")
     suspend fun getEnabled(): List<Alarm>
 
+    @Query("SELECT * FROM ALARM WHERE id = :id")
+    suspend fun getById(id: Int): Alarm?
+
     @Insert
-    suspend fun insert(alarm: Alarm) : Long
+    suspend fun insert(alarm: Alarm): Long
 
     @Update
     suspend fun update(alarm: Alarm)
