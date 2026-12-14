@@ -160,7 +160,7 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
             onDismiss = { editingAlarm = null },
             onSave = { hour, minute, label, days ->
                 viewModel.updateAlarm(
-                    alarm.copy(hour = hour, minute = minute, label = label, days = days)
+                    alarm.copy(hour = hour, minute = minute, label = label, days = days, enabled = true)
                 )
                 editingAlarm = null
             },
