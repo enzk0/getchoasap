@@ -1,10 +1,8 @@
 package com.example.getchoasap
 
-import android.util.Log
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -27,6 +25,7 @@ fun CameraPreview(modifier: Modifier = Modifier) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    val poseAnalyzer = remember { PoseAnalyzer() }
     val analysis = remember {
         ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -34,10 +33,11 @@ fun CameraPreview(modifier: Modifier = Modifier) {
     }
 
     DisposableEffect(Unit) {
-        analysis.setAnalyzer(analysisExecutor, ::logFrame)
+        analysis.setAnalyzer(analysisExecutor, poseAnalyzer)
         onDispose {
             analysis.clearAnalyzer()
             analysisExecutor.shutdown()
+            poseAnalyzer.close()
         }
     }
 
@@ -54,9 +54,4 @@ fun CameraPreview(modifier: Modifier = Modifier) {
     surfaceRequest?.let { request ->
         CameraXViewfinder(surfaceRequest = request, modifier = modifier)
     }
-}
-
-private fun logFrame(image: ImageProxy) {
-    Log.d("Camera", "frame ${image.width}x${image.height} at ${image.imageInfo.timestamp}")
-    image.close()
 }
