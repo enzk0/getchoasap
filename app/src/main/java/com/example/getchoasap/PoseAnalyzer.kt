@@ -13,7 +13,7 @@ import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import kotlin.math.max
 
-class PoseAnalyzer : ImageAnalysis.Analyzer {
+class PoseAnalyzer(private val onProgress: (Float) -> Unit) : ImageAnalysis.Analyzer {
     private val detector = PoseDetection.getClient(
         PoseDetectorOptions.Builder()
             .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
@@ -57,6 +57,7 @@ class PoseAnalyzer : ImageAnalysis.Analyzer {
             }
         }.toMap()
         val progress = motionDetector.update(points, SystemClock.elapsedRealtime())
+        onProgress(progress)
 
         val now = SystemClock.elapsedRealtime()
         if (now - lastLogTime < 500) return

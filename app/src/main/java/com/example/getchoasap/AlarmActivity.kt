@@ -12,7 +12,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -32,21 +37,30 @@ class AlarmActivity : ComponentActivity() {
                         "Wake Up!"
                     )
                     if (hasCameraPermission) {
-                        CameraPreview(modifier = Modifier.weight(1f).fillMaxWidth())
+                        var progress by remember { mutableFloatStateOf(0f) }
+                        LinearProgressIndicator(
+                            progress = { progress },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        CameraPreview(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            onProgress = { value ->
+                                progress = value
+                                if (value >= 1f) stopAlarm()
+                            }
+                        )
                     } else {
                         Text("Camera permission is off")
                     }
-                    Button(onClick = {
-                        startService(
-                            Intent(
-                                this@AlarmActivity,
-                                AlarmService::class.java
-                            ).setAction("STOP")
-                        )
-                        finish()
-                    }) { Text("Stop") }
+                    Button(onClick = { stopAlarm() }) { Text("Stop") }
                 }
             }
         }
+    }
+
+    private fun stopAlarm() {
+        if (isFinishing) return
+        startService(Intent(this, AlarmService::class.java).setAction("STOP"))
+        finish()
     }
 }
