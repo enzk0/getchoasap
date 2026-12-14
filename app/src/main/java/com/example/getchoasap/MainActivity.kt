@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.getchoasap.ui.theme.GetchoasapTheme
@@ -48,9 +51,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             GetchoasapTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(modifier = Modifier.padding(innerPadding)) {
+                    Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
                         ShowTime()
-                        AlarmScreen()
+                        AlarmScreen(modifier = Modifier.weight(1f))
                     }
                 }
             }
@@ -70,7 +73,7 @@ fun ShowTime(modifier: Modifier = Modifier) {
         }
     }
     Text(
-        text = "Formatted Time: $currentTime",
+        text = "$currentTime",
         modifier = modifier
     )
 }
@@ -140,9 +143,6 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
 
     var showDialog by remember { mutableStateOf(false) }
     var editingAlarm by remember { mutableStateOf<Alarm?>(null) }
-    Button(onClick = { showDialog = true }) {
-        Text("Add alarm")
-    }
     val alarms by viewModel.alarms.collectAsState()
     if (showDialog) {
         AlarmDialog(
@@ -170,12 +170,19 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
             }
         )
     }
-    AlarmList(
-        alarms = alarms,
-        modifier = modifier,
-        onToggle = viewModel::onToggle,
-        onClick = { editingAlarm = it }
-    )
+    Column(modifier = modifier.fillMaxWidth()) {
+        AlarmList(
+            alarms = alarms,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            onToggle = viewModel::onToggle,
+            onClick = { editingAlarm = it }
+        )
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            FloatingActionButton(onClick = { showDialog = true }) {
+                Text(text = "+", fontSize = 28.sp)
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true)
