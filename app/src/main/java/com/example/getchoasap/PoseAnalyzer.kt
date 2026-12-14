@@ -11,12 +11,20 @@ import com.google.mlkit.vision.pose.Pose
 import com.google.mlkit.vision.pose.PoseDetection
 import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
+import kotlin.math.max
 
 class PoseAnalyzer : ImageAnalysis.Analyzer {
     private val detector = PoseDetection.getClient(
         PoseDetectorOptions.Builder()
             .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
             .build()
+    )
+    private val motionDetector = MotionDetector()
+    private val trackedPoints = listOf(
+        PoseLandmark.NOSE,
+        PoseLandmark.LEFT_SHOULDER, PoseLandmark.RIGHT_SHOULDER,
+        PoseLandmark.LEFT_ELBOW, PoseLandmark.RIGHT_ELBOW,
+        PoseLandmark.LEFT_WRIST, PoseLandmark.RIGHT_WRIST
     )
     private var lastLogTime = 0L
 
@@ -27,9 +35,10 @@ class PoseAnalyzer : ImageAnalysis.Analyzer {
             image.close()
             return
         }
+        val frameSize = max(image.width, image.height).toFloat()
         val input = InputImage.fromMediaImage(mediaImage, image.imageInfo.rotationDegrees)
         detector.process(input)
-            .addOnSuccessListener { pose -> logPose(pose) }
+            .addOnSuccessListener { pose -> onPose(pose, frameSize) }
             .addOnFailureListener { error -> Log.e("Pose", "detection failed", error) }
             .addOnCompleteListener { image.close() }
     }
@@ -38,26 +47,21 @@ class PoseAnalyzer : ImageAnalysis.Analyzer {
         detector.close()
     }
 
-    private fun logPose(pose: Pose) {
+    private fun onPose(pose: Pose, frameSize: Float) {
+        val points = trackedPoints.mapNotNull { type ->
+            val landmark = pose.getPoseLandmark(type)
+            if (landmark == null || landmark.inFrameLikelihood < 0.8f) {
+                null
+            } else {
+                type to BodyPoint(landmark.position.x / frameSize, landmark.position.y / frameSize)
+            }
+        }.toMap()
+        val progress = motionDetector.update(points, SystemClock.elapsedRealtime())
+
         val now = SystemClock.elapsedRealtime()
         if (now - lastLogTime < 500) return
         lastLogTime = now
-
-        if (pose.allPoseLandmarks.isEmpty()) {
-            Log.d("Pose", "no person")
-            return
-        }
-        val nose = describe(pose, PoseLandmark.NOSE)
-        val leftWrist = describe(pose, PoseLandmark.LEFT_WRIST)
-        val rightWrist = describe(pose, PoseLandmark.RIGHT_WRIST)
-        Log.d("Pose", "nose $nose | left wrist $leftWrist | right wrist $rightWrist")
-    }
-
-    private fun describe(pose: Pose, type: Int): String {
-        val landmark = pose.getPoseLandmark(type) ?: return "missing"
-        val x = landmark.position.x.toInt()
-        val y = landmark.position.y.toInt()
-        val likelihood = "%.2f".format(landmark.inFrameLikelihood)
-        return "($x, $y) $likelihood"
+        val move = "%.3f".format(motionDetector.lastMove)
+        Log.d("Pose", "points seen ${points.size}, move $move, progress ${(progress * 100).toInt()}%")
     }
 }
