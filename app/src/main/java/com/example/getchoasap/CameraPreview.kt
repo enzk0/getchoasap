@@ -1,12 +1,16 @@
 package com.example.getchoasap
 
+import android.util.Log
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,12 +19,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.util.concurrent.Executors
 
 @Composable
 fun CameraPreview(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
+    val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    val analysis = remember {
+        ImageAnalysis.Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .build()
+    }
+
+    DisposableEffect(Unit) {
+        analysis.setAnalyzer(analysisExecutor, ::logFrame)
+        onDispose {
+            analysis.clearAnalyzer()
+            analysisExecutor.shutdown()
+        }
+    }
 
     LaunchedEffect(lifecycleOwner) {
         val cameraProvider = ProcessCameraProvider.awaitInstance(context)
@@ -28,11 +47,16 @@ fun CameraPreview(modifier: Modifier = Modifier) {
         preview.setSurfaceProvider { request -> surfaceRequest = request }
         val camera = CameraSelector.DEFAULT_FRONT_CAMERA
         if (cameraProvider.hasCamera(camera)) {
-            cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview)
+            cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
         }
     }
 
     surfaceRequest?.let { request ->
         CameraXViewfinder(surfaceRequest = request, modifier = modifier)
     }
+}
+
+private fun logFrame(image: ImageProxy) {
+    Log.d("Camera", "frame ${image.width}x${image.height} at ${image.imageInfo.timestamp}")
+    image.close()
 }
