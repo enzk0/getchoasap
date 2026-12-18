@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.ringing
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -10,6 +10,7 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import com.example.getchoasap.R
 
 class AlarmService : Service() {
     private var player: MediaPlayer? = null

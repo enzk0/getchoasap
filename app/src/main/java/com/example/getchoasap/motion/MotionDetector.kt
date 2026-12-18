@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.motion
 
 import kotlin.math.hypot
 

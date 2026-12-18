@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,6 +30,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import com.example.getchoasap.R
+import com.example.getchoasap.data.Alarm
 import java.time.DayOfWeek
 
 @OptIn(ExperimentalMaterial3Api::class)

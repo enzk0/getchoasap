@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.motion
 
 import android.os.SystemClock
 import android.util.Log

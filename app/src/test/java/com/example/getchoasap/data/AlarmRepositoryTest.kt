@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.data
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

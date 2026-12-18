@@ -1,9 +1,10 @@
-package com.example.getchoasap
+package com.example.getchoasap.schedule
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.example.getchoasap.GetchoasapApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

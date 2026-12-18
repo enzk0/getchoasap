@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.ringing
 
 import android.Manifest
 import android.content.Intent
@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.getchoasap.motion.CameraPreview
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 
 class AlarmActivity : ComponentActivity() {

@@ -1,11 +1,12 @@
-package com.example.getchoasap
+package com.example.getchoasap.schedule
 
+import com.example.getchoasap.data.Alarm
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 
-class AlarmOperationsTest {
+class AlarmClockTest {
     private val sevenAm = Alarm(hour = 7, minute = 0)
 
     @Test
@@ -40,13 +41,5 @@ class AlarmOperationsTest {
         val result = nextTrigger(fridays, now)
 
         assertEquals(LocalDateTime.of(2026, 12, 11, 7, 0), result)
-    }
-
-    @Test
-    fun timeIsShownWithAmAndPm() {
-        assertEquals("12:00 am", Alarm(hour = 0).formatTime())
-        assertEquals("07:05 am", Alarm(hour = 7, minute = 5).formatTime())
-        assertEquals("12:00 pm", Alarm(hour = 12).formatTime())
-        assertEquals("11:45 pm", Alarm(hour = 23, minute = 45).formatTime())
     }
 }

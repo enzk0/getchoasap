@@ -1,5 +1,6 @@
-package com.example.getchoasap
+package com.example.getchoasap.data
 
+import com.example.getchoasap.schedule.AlarmClock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
