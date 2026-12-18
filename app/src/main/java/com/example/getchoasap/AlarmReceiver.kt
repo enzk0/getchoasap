@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val alarmId = intent.getIntExtra("alarmId", -1)
+        val alarmId = intent.getIntExtra(AndroidAlarmClock.EXTRA_ALARM_ID, -1)
 
         val dao = AlarmDatabase.getInstance(context).alarmDao()
         val result = goAsync()
