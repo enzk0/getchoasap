@@ -12,25 +12,17 @@ import kotlinx.coroutines.launch
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getIntExtra(AndroidAlarmClock.EXTRA_ALARM_ID, -1)
-
-        val dao = AlarmDatabase.getInstance(context).alarmDao()
+        val repository = (context.applicationContext as GetchoasapApp).alarmRepository
         val result = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val alarm = dao.getById(alarmId)
-                if (alarm != null) {
-                    if (alarm.days.isEmpty()) {
-                        dao.update(alarm.copy(enabled = false))
-                    } else {
-                        scheduleAlarm(context, alarm)
-                    }
+                if (repository.rang(alarmId)) {
+                    Log.d("Alarm", "ring")
+                    ContextCompat.startForegroundService(context, Intent(context, AlarmService::class.java))
                 }
             } finally {
                 result.finish()
             }
         }
-
-        Log.d("Alarm", "ring")
-        ContextCompat.startForegroundService(context, Intent(context, AlarmService::class.java))
     }
 }

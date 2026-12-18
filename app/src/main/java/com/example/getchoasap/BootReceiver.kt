@@ -12,14 +12,11 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.d("Boot", "boot")
 
-        val dao = AlarmDatabase.getInstance(context).alarmDao()
+        val repository = (context.applicationContext as GetchoasapApp).alarmRepository
         val result = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val alarms = dao.getEnabled()
-                for (alarm in alarms) {
-                    scheduleAlarm(context, alarm)
-                }
+                repository.restoreAll()
             } finally {
                 result.finish()
             }
