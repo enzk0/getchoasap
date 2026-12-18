@@ -1,0 +1,44 @@
+package com.example.getchoasap
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+class TestAlarmClock : AlarmClock {
+    val scheduled = mutableMapOf<Int, Long>()
+
+    override fun set(id: Int, triggerAtMillis: Long) {
+        scheduled[id] = triggerAtMillis
+    }
+
+    override fun cancel(id: Int) {
+        scheduled.remove(id)
+    }
+}
+
+class TestAlarmDao : AlarmDao {
+    val rows = MutableStateFlow<Map<Int, Alarm>>(emptyMap())
+    private var nextId = 1
+
+    override fun getAll(): Flow<List<Alarm>> =
+        rows.map { it.values.sortedWith(compareBy({ alarm -> alarm.hour }, { alarm -> alarm.minute })) }
+
+    override suspend fun getEnabled(): List<Alarm> = rows.value.values.filter { it.enabled }
+
+    override suspend fun getById(id: Int): Alarm? = rows.value[id]
+
+    override suspend fun insert(alarm: Alarm): Long {
+        val id = nextId++
+        rows.update { it + (id to alarm.copy(id = id)) }
+        return id.toLong()
+    }
+
+    override suspend fun update(alarm: Alarm) {
+        rows.update { it + (alarm.id to alarm) }
+    }
+
+    override suspend fun delete(alarm: Alarm) {
+        rows.update { it - alarm.id }
+    }
+}

@@ -1,0 +1,100 @@
+package com.example.getchoasap
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+
+class AlarmRepositoryTest {
+    private val dao = TestAlarmDao()
+    private val clock = TestAlarmClock()
+    private var now = LocalDateTime.of(2026, 12, 14, 6, 59)
+    private val repository = AlarmRepository(dao, clock) { ZonedDateTime.of(now, ZoneOffset.UTC) }
+
+    private fun millis(time: LocalDateTime) = time.toInstant(ZoneOffset.UTC).toEpochMilli()
+
+    @Test
+    fun savingNewAlarmInsertsAndSchedulesIt() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+
+        assertEquals(1, dao.rows.value.size)
+        assertEquals(millis(LocalDateTime.of(2026, 12, 14, 7, 0)), clock.scheduled[1])
+    }
+
+    @Test
+    fun savingEditedAlarmKeepsIdAndReschedules() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        repository.save(dao.rows.value.getValue(1).copy(hour = 8))
+
+        assertEquals(1, dao.rows.value.size)
+        assertEquals(8, dao.rows.value.getValue(1).hour)
+        assertEquals(millis(LocalDateTime.of(2026, 12, 14, 8, 0)), clock.scheduled[1])
+    }
+
+    @Test
+    fun savingDisabledAlarmCancelsIt() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        repository.save(dao.rows.value.getValue(1).copy(enabled = false))
+
+        assertFalse(dao.rows.value.getValue(1).enabled)
+        assertNull(clock.scheduled[1])
+    }
+
+    @Test
+    fun deletingAlarmCancelsAndRemovesIt() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        repository.delete(dao.rows.value.getValue(1))
+
+        assertTrue(dao.rows.value.isEmpty())
+        assertNull(clock.scheduled[1])
+    }
+
+    @Test
+    fun oneOffAlarmTurnsOffAfterRinging() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        now = LocalDateTime.of(2026, 12, 14, 7, 0)
+
+        assertTrue(repository.rang(1))
+        assertFalse(dao.rows.value.getValue(1).enabled)
+        assertNull(clock.scheduled[1])
+    }
+
+    @Test
+    fun repeatingAlarmIsScheduledForItsNextDayAfterRinging() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0, days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)))
+        now = LocalDateTime.of(2026, 12, 14, 7, 0)
+
+        assertTrue(repository.rang(1))
+        assertTrue(dao.rows.value.getValue(1).enabled)
+        assertEquals(millis(LocalDateTime.of(2026, 12, 16, 7, 0)), clock.scheduled[1])
+    }
+
+    @Test
+    fun deletedAlarmDoesNotRing() = runBlocking {
+        assertFalse(repository.rang(42))
+        assertTrue(clock.scheduled.isEmpty())
+    }
+
+    @Test
+    fun disabledAlarmDoesNotRing() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0, enabled = false))
+
+        assertFalse(repository.rang(1))
+    }
+
+    @Test
+    fun restoreAllSchedulesOnlyEnabledAlarms() = runBlocking {
+        dao.insert(Alarm(hour = 7, minute = 0))
+        dao.insert(Alarm(hour = 8, minute = 0, enabled = false))
+
+        repository.restoreAll()
+
+        assertEquals(setOf(1), clock.scheduled.keys)
+    }
+}
