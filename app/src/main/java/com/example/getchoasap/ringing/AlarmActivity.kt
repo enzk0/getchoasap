@@ -1,7 +1,6 @@
 package com.example.getchoasap.ringing
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -61,7 +60,7 @@ class AlarmActivity : ComponentActivity() {
 
     private fun stopAlarm() {
         if (isFinishing) return
-        startService(Intent(this, AlarmService::class.java).setAction("STOP"))
+        AlarmService.stop(this)
         finish()
     }
 }

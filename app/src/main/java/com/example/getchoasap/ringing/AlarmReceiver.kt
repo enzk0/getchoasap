@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import androidx.core.content.ContextCompat
 import com.example.getchoasap.GetchoasapApp
 import com.example.getchoasap.schedule.AndroidAlarmClock
 import kotlinx.coroutines.CoroutineScope
@@ -20,7 +19,7 @@ class AlarmReceiver : BroadcastReceiver() {
             try {
                 if (repository.rang(alarmId)) {
                     Log.d("Alarm", "ring")
-                    ContextCompat.startForegroundService(context, Intent(context, AlarmService::class.java))
+                    AlarmService.start(context)
                 }
             } finally {
                 result.finish()
