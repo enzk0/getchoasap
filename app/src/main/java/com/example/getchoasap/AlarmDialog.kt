@@ -1,6 +1,8 @@
 package com.example.getchoasap
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -28,19 +31,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import java.time.DayOfWeek
-import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmDialog(
-    alarm: Alarm?,
+    alarm: Alarm,
     onDismiss: () -> Unit,
-    onSave: (hour: Int, minute: Int, label: String?, days: Set<DayOfWeek>) -> Unit,
+    onSave: (Alarm) -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
     val timePickerState = rememberTimePickerState(
-        initialHour = alarm?.hour ?: LocalTime.now().hour,
-        initialMinute = alarm?.minute ?: LocalTime.now().minute,
+        initialHour = alarm.hour,
+        initialMinute = alarm.minute,
         is24Hour = false
     )
     LaunchedEffect(timePickerState) {
@@ -52,8 +54,8 @@ fun AlarmDialog(
             timePickerState.hourInput = newHour
         }
     }
-    var label by remember { mutableStateOf(alarm?.label ?: "") }
-    var days by remember { mutableStateOf(alarm?.days ?: emptySet()) }
+    var label by remember { mutableStateOf(alarm.label ?: "") }
+    var days by remember { mutableStateOf(alarm.days) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -62,7 +64,7 @@ fun AlarmDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (onDelete != null) {
+                if (onDelete != null && alarm.id != 0) {
                     IconButton(onClick = onDelete) {
                         Icon(
                             painter = painterResource(R.drawable.ic_delete),
@@ -76,10 +78,13 @@ fun AlarmDialog(
                 }
                 Button(onClick = {
                     onSave(
-                        timePickerState.hour,
-                        timePickerState.minute,
-                        label.trim().ifEmpty { null },
-                        days
+                        alarm.copy(
+                            hour = timePickerState.hour,
+                            minute = timePickerState.minute,
+                            label = label.trim().ifEmpty { null },
+                            days = days,
+                            enabled = true
+                        )
                     )
                 }) {
                     Text("OK")
@@ -99,4 +104,28 @@ fun AlarmDialog(
             }
         }
     )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DayPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
+    FlowRow {
+        for (day in DayOfWeek.values()) {
+            FilterChip(
+                selected = day in selected,
+                onClick = {
+                    onChange(if (day in selected) selected - day else selected + day)
+                },
+                label = { Text(day.name.take(3)) }
+            )
+        }
+    }
+}
+
+fun flipPeriodAtTwelve(previousHour: Int, currentHour: Int): Int {
+    val start = previousHour % 12
+    val step = (currentHour % 12 - start + 18) % 12 - 6
+    val crossedTwelve = start + step !in 0..11
+    val samePeriod = previousHour / 12 == currentHour / 12
+    return if (crossedTwelve && samePeriod) (currentHour + 12) % 24 else currentHour
 }

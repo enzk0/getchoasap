@@ -12,17 +12,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -40,7 +36,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
-import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -111,22 +106,6 @@ fun AlarmList(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun DayPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
-    FlowRow {
-        for (day in DayOfWeek.values()) {
-            FilterChip(
-                selected = day in selected,
-                onClick = {
-                    onChange(if (day in selected) selected - day else selected + day)
-                },
-                label = { Text(day.name.take(3)) }
-            )
-        }
-    }
-}
-
 @Composable
 fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
     val launcher = rememberLauncherForActivityResult(
@@ -141,32 +120,19 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
         launcher.launch(permissions.toTypedArray())
     }
 
-    var showDialog by remember { mutableStateOf(false) }
-    var editingAlarm by remember { mutableStateOf<Alarm?>(null) }
+    var draft by remember { mutableStateOf<Alarm?>(null) }
     val alarms by viewModel.alarms.collectAsState()
-    if (showDialog) {
-        AlarmDialog(
-            alarm = null,
-            onDismiss = { showDialog = false },
-            onSave = { hour, minute, label, days ->
-                viewModel.addAlarm(hour, minute, days, label)
-                showDialog = false
-            }
-        )
-    }
-    editingAlarm?.let { alarm ->
+    draft?.let { alarm ->
         AlarmDialog(
             alarm = alarm,
-            onDismiss = { editingAlarm = null },
-            onSave = { hour, minute, label, days ->
-                viewModel.updateAlarm(
-                    alarm.copy(hour = hour, minute = minute, label = label, days = days, enabled = true)
-                )
-                editingAlarm = null
+            onDismiss = { draft = null },
+            onSave = { edited ->
+                viewModel.save(edited)
+                draft = null
             },
             onDelete = {
-                viewModel.deleteAlarm(alarm)
-                editingAlarm = null
+                viewModel.delete(alarm)
+                draft = null
             }
         )
     }
@@ -175,10 +141,13 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
             alarms = alarms,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             onToggle = viewModel::onToggle,
-            onClick = { editingAlarm = it }
+            onClick = { draft = it }
         )
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            FloatingActionButton(onClick = { showDialog = true }) {
+            FloatingActionButton(onClick = {
+                val now = LocalTime.now()
+                draft = Alarm(hour = now.hour, minute = now.minute)
+            }) {
                 Text(text = "+", fontSize = 28.sp)
             }
         }
