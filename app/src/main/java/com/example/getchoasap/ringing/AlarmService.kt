@@ -42,6 +42,8 @@ class AlarmService : Service() {
             .build()
         startForeground(1, notification)
 
+        if (player != null) return START_NOT_STICKY
+
         player = MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
