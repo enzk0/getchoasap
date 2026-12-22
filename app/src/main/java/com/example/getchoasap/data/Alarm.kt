@@ -3,6 +3,8 @@ package com.example.getchoasap.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Entity
 data class Alarm(
@@ -22,20 +24,22 @@ data class Alarm(
     val minutesOfDay: Int
         get() = hour * 60 + minute
 
-    fun formatTime(): String {
-        val hourOnClock = if (hour % 12 == 0) 12 else hour % 12
-        val period = if (hour < 12) "am" else "pm"
-        return "%02d:%02d %s".format(hourOnClock, minute, period)
-    }
-
-    fun describe(): String {
-        val time = formatTime()
-        val baseText = label?.let { "$time – $it" } ?: time
-        if (days.isEmpty()){
-            return "$baseText"
-        } else {
-            val daysText = days.sorted().joinToString(", ") { it.name.take(3) }
-            return "$baseText $daysText"
+    val timeText: String
+        get() {
+            val hourOnClock = if (hour % 12 == 0) 12 else hour % 12
+            return "%02d:%02d".format(Locale.US, hourOnClock, minute)
         }
-    }
+
+    val period: String
+        get() = if (hour < 12) "AM" else "PM"
+
+    val repeatText: String
+        get() = when (days.size) {
+            0 -> "Once"
+            7 -> "Every day"
+            else -> days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.US) }
+        }
+
+    val details: String
+        get() = listOfNotNull(label, repeatText).joinToString(", ")
 }

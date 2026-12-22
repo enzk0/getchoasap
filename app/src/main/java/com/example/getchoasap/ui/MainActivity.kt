@@ -80,7 +80,7 @@ fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) 
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = alarm.describe(),
+            text = "${alarm.timeText} ${alarm.period} ${alarm.details}",
             modifier = Modifier.weight(1f)
         )
         Switch(
