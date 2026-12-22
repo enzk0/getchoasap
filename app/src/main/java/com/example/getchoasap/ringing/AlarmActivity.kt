@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.example.getchoasap.motion.CameraPreview
+import com.example.getchoasap.motion.MotionCheck
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -49,7 +49,7 @@ class AlarmActivity : ComponentActivity() {
                             progress = { progress },
                             modifier = Modifier.fillMaxWidth()
                         )
-                        CameraPreview(
+                        MotionCheck(
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                             onProgress = { value ->
                                 progress = value
