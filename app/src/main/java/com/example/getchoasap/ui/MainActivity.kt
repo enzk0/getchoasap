@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,13 +79,31 @@ fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick(alarm) },
+            .clickable { onClick(alarm) }
+            .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = "${alarm.timeText} ${alarm.period} ${alarm.details}",
-            modifier = Modifier.weight(1f)
-        )
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = alarm.timeText,
+                    style = MaterialTheme.typography.displayMedium,
+                    modifier = Modifier.alignByBaseline()
+                )
+                Text(
+                    text = alarm.period,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.alignByBaseline()
+                )
+            }
+            Text(
+                text = alarm.details,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         Switch(
             checked = alarm.enabled,
             onCheckedChange = { newValue -> onToggle(alarm, newValue) }
