@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
@@ -57,33 +59,45 @@ fun CurrentTimeClock(modifier: Modifier = Modifier) {
 
 @Composable
 fun SplitClock(text: ClockText, modifier: Modifier = Modifier) {
-    BoxWithConstraints(
+    Column(
         modifier = modifier
             .widthIn(max = 420.dp)
             .fillMaxWidth()
             .clearAndSetSemantics {
                 contentDescription = "${text.hour}:${text.minute} ${text.period}, ${text.date}"
-            }
+            },
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val digitSize = maxWidth * 0.33f
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = text.period,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.Start).padding(start = 8.dp)
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SplitDigits(text.hour, digitSize, Modifier.weight(1f))
-                ClockColon(digitSize)
-                SplitDigits(text.minute, digitSize, Modifier.weight(1f))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                val digitSize = maxWidth * 0.33f
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SplitDigits(text.hour, digitSize, Modifier.weight(1f))
+                    ClockColon(digitSize)
+                    SplitDigits(text.minute, digitSize, Modifier.weight(1f))
+                }
             }
+            PeriodColumn(period = text.period, modifier = Modifier.padding(start = 12.dp))
+        }
+        Text(
+            text = text.date,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.offset(y = (-16).dp)
+        )
+    }
+}
+
+@Composable
+private fun PeriodColumn(period: String, modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.onBackground
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (option in listOf("AM", "PM")) {
             Text(
-                text = text.date,
-                style = MaterialTheme.typography.titleMedium
+                text = option,
+                style = MaterialTheme.typography.headlineSmall,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (option == period) color else color.copy(alpha = 0.3f)
             )
         }
     }

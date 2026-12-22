@@ -136,7 +136,7 @@ fun AlarmList(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            CurrentTimeClock(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 32.dp))
+            CurrentTimeClock(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp))
         }
         items(alarms, key = { it.id }) { alarm ->
             AlarmRow(alarm, onToggle, onClick)
