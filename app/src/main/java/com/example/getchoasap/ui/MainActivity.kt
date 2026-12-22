@@ -13,19 +13,24 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,14 +40,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.getchoasap.R
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.ringing.AlarmService
@@ -66,9 +73,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             GetchoasapTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AlarmScreen(modifier = Modifier.fillMaxSize().padding(innerPadding))
-                }
+                AlarmScreen()
             }
         }
     }
@@ -80,14 +85,14 @@ fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) 
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick(alarm) }
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = alarm.timeText,
-                    style = MaterialTheme.typography.displayMedium,
+                    style = MaterialTheme.typography.displaySmallEmphasized,
                     modifier = Modifier.alignByBaseline()
                 )
                 Text(
@@ -118,9 +123,13 @@ fun AlarmList(
     onToggle: (Alarm, Boolean) -> Unit,
     onClick: (Alarm) -> Unit
 ) {
-    LazyColumn(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = 88.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         item {
-            CurrentTimeClock(modifier = Modifier.padding(horizontal = 24.dp, vertical = 32.dp))
+            CurrentTimeClock(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 32.dp))
         }
         items(alarms, key = { it.id }) { alarm ->
             AlarmRow(alarm, onToggle, onClick)
@@ -128,6 +137,7 @@ fun AlarmList(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
     val launcher = rememberLauncherForActivityResult(
@@ -158,21 +168,30 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
             }
         )
     }
-    Column(modifier = modifier.fillMaxWidth()) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.app_name), modifier = Modifier.padding(start = 8.dp)) })
+        },
+        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    val now = LocalTime.now()
+                    draft = Alarm(hour = now.hour, minute = now.minute)
+                },
+                shape = CircleShape
+            ) {
+                Icon(painter = painterResource(R.drawable.ic_add), contentDescription = "Add alarm")
+            }
+        }
+    ) { innerPadding ->
         AlarmList(
             alarms = alarms,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
             onToggle = viewModel::onToggle,
             onClick = { draft = it }
         )
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            FloatingActionButton(onClick = {
-                val now = LocalTime.now()
-                draft = Alarm(hour = now.hour, minute = now.minute)
-            }) {
-                Text(text = "+", fontSize = 28.sp)
-            }
-        }
     }
 }
 
