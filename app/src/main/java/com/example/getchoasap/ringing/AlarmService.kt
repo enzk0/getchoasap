@@ -13,6 +13,9 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.getchoasap.R
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class AlarmService : Service() {
     private var player: MediaPlayer? = null
@@ -42,6 +45,7 @@ class AlarmService : Service() {
             .setContentIntent(openScreenPending)
             .setFullScreenIntent(openScreenPending, true)
             .build()
+        _ringing.value = true
         startForeground(NOTIFICATION_ID, notification)
 
         if (player != null) return START_NOT_STICKY
@@ -62,6 +66,7 @@ class AlarmService : Service() {
     override fun onDestroy() {
         player?.release()
         player = null
+        _ringing.value = false
         super.onDestroy()
     }
 
@@ -69,6 +74,9 @@ class AlarmService : Service() {
         private const val ACTION_STOP = "STOP"
         private const val CHANNEL_ID = "alarm"
         private const val NOTIFICATION_ID = 1
+
+        private val _ringing = MutableStateFlow(false)
+        val ringing: StateFlow<Boolean> = _ringing.asStateFlow()
 
         private fun intent(context: Context) = Intent(context, AlarmService::class.java)
 
