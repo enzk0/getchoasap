@@ -1,0 +1,128 @@
+package com.example.getchoasap.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.getchoasap.ui.theme.GetchoasapTheme
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
+
+@Composable
+fun CurrentTimeClock(modifier: Modifier = Modifier) {
+    var clockText by remember { mutableStateOf(clockTextOf(LocalDateTime.now())) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            clockText = clockTextOf(LocalDateTime.now())
+            delay(1000L)
+        }
+    }
+    SplitClock(clockText, modifier)
+}
+
+@Composable
+fun SplitClock(text: ClockText, modifier: Modifier = Modifier) {
+    BoxWithConstraints(
+        modifier = modifier
+            .widthIn(max = 420.dp)
+            .fillMaxWidth()
+            .clearAndSetSemantics {
+                contentDescription = "${text.hour}:${text.minute} ${text.period}, ${text.date}"
+            }
+    ) {
+        val digitSize = maxWidth * 0.38f
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = text.period,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.Start).padding(start = 8.dp)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SplitDigits(text.hour, digitSize)
+                ClockColon(digitSize)
+                SplitDigits(text.minute, digitSize)
+            }
+            Text(
+                text = text.date,
+                style = MaterialTheme.typography.titleMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun SplitDigits(digits: String, digitSize: Dp) {
+    val gapColor = MaterialTheme.colorScheme.background
+    val fontSize = with(LocalDensity.current) { digitSize.toSp() }
+    Text(
+        text = digits,
+        fontSize = fontSize,
+        lineHeight = fontSize,
+        fontWeight = FontWeight.Black,
+        softWrap = false,
+        modifier = Modifier.drawWithContent {
+            drawContent()
+            val middle = size.height / 2
+            drawLine(
+                color = gapColor,
+                start = Offset(0f, middle),
+                end = Offset(size.width, middle),
+                strokeWidth = 4.dp.toPx()
+            )
+        }
+    )
+}
+
+@Composable
+private fun ClockColon(digitSize: Dp) {
+    val dotSize = digitSize * 0.09f
+    Column(verticalArrangement = Arrangement.spacedBy(dotSize * 1.6f)) {
+        repeat(2) {
+            Spacer(
+                modifier = Modifier
+                    .size(dotSize)
+                    .background(MaterialTheme.colorScheme.onBackground)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SplitClockPreview() {
+    GetchoasapTheme {
+        SplitClock(ClockText("08", "20", "AM", "Tue, Dec 22"), Modifier.width(360.dp))
+    }
+}

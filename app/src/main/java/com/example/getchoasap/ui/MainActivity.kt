@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -43,10 +44,8 @@ import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.ringing.AlarmService
 import com.example.getchoasap.ui.theme.GetchoasapTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,31 +64,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             GetchoasapTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                        ShowTime()
-                        AlarmScreen(modifier = Modifier.weight(1f))
-                    }
+                    AlarmScreen(modifier = Modifier.fillMaxSize().padding(innerPadding))
                 }
             }
         }
     }
-}
-
-@Composable
-fun ShowTime(modifier: Modifier = Modifier) {
-    val customFormatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-    var currentTime by remember { mutableStateOf(LocalTime.now().format(customFormatter)) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            currentTime = LocalTime.now().format(customFormatter)
-            delay(1000L)
-        }
-    }
-    Text(
-        text = "$currentTime",
-        modifier = modifier
-    )
 }
 
 @Composable
@@ -118,7 +97,10 @@ fun AlarmList(
     onToggle: (Alarm, Boolean) -> Unit,
     onClick: (Alarm) -> Unit
 ) {
-    LazyColumn(modifier = modifier) {
+    LazyColumn(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        item {
+            CurrentTimeClock(modifier = Modifier.padding(horizontal = 24.dp, vertical = 32.dp))
+        }
         items(alarms, key = { it.id }) { alarm ->
             AlarmRow(alarm, onToggle, onClick)
         }
