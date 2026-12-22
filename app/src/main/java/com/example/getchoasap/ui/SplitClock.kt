@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,12 +28,19 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
+
+private val digitsCentered = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment(topRatio = 0.56f),
+    trim = LineHeightStyle.Trim.None
+)
 
 @Composable
 fun CurrentTimeClock(modifier: Modifier = Modifier) {
@@ -57,7 +65,7 @@ fun SplitClock(text: ClockText, modifier: Modifier = Modifier) {
                 contentDescription = "${text.hour}:${text.minute} ${text.period}, ${text.date}"
             }
     ) {
-        val digitSize = maxWidth * 0.38f
+        val digitSize = maxWidth * 0.33f
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = text.period,
@@ -67,12 +75,11 @@ fun SplitClock(text: ClockText, modifier: Modifier = Modifier) {
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SplitDigits(text.hour, digitSize)
+                SplitDigits(text.hour, digitSize, Modifier.weight(1f))
                 ClockColon(digitSize)
-                SplitDigits(text.minute, digitSize)
+                SplitDigits(text.minute, digitSize, Modifier.weight(1f))
             }
             Text(
                 text = text.date,
@@ -83,16 +90,18 @@ fun SplitClock(text: ClockText, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SplitDigits(digits: String, digitSize: Dp) {
+private fun SplitDigits(digits: String, digitSize: Dp, modifier: Modifier = Modifier) {
     val gapColor = MaterialTheme.colorScheme.background
     val fontSize = with(LocalDensity.current) { digitSize.toSp() }
     Text(
         text = digits,
         fontSize = fontSize,
         lineHeight = fontSize,
+        style = LocalTextStyle.current.copy(lineHeightStyle = digitsCentered),
+        textAlign = TextAlign.Center,
         fontWeight = FontWeight.Black,
         softWrap = false,
-        modifier = Modifier.drawWithContent {
+        modifier = modifier.drawWithContent {
             drawContent()
             val middle = size.height / 2
             drawLine(
