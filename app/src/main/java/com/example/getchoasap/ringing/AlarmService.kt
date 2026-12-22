@@ -6,9 +6,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -18,7 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class AlarmService : Service() {
-    private var player: MediaPlayer? = null
+    private val sound = AlarmSound(this)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -48,24 +45,13 @@ class AlarmService : Service() {
         _ringing.value = true
         startForeground(NOTIFICATION_ID, notification)
 
-        if (player != null) return START_NOT_STICKY
-
-        player = MediaPlayer().apply {
-            setAudioAttributes(
-                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
-            )
-            setDataSource(this@AlarmService, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
-            isLooping = true
-            prepare()
-            start()
-        }
+        sound.start()
 
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        player?.release()
-        player = null
+        sound.stop()
         _ringing.value = false
         super.onDestroy()
     }
