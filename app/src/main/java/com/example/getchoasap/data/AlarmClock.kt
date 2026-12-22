@@ -8,16 +8,8 @@ interface AlarmClock {
 }
 
 fun nextTrigger(alarm: Alarm, now: LocalDateTime): LocalDateTime {
-    val alarmDate = now.toLocalDate().atTime(alarm.hour, alarm.minute)
-    if (alarm.days.isEmpty()) {
-        return if (alarmDate.isAfter(now)) alarmDate else alarmDate.plusDays(1)
-    } else {
-        for (i in 0..7){
-            val candidate = alarmDate.plusDays(i.toLong())
-            if (candidate.isAfter(now) && candidate.dayOfWeek in alarm.days ){
-                return candidate
-            }
-        }
-        return alarmDate.plusDays(7)
-    }
+    val today = now.toLocalDate().atTime(alarm.hour, alarm.minute)
+    return (0L..7L)
+        .map { today.plusDays(it) }
+        .first { it.isAfter(now) && (alarm.days.isEmpty() || it.dayOfWeek in alarm.days) }
 }

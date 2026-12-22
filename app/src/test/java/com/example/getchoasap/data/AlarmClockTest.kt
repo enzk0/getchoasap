@@ -41,4 +41,14 @@ class AlarmClockTest {
 
         assertEquals(LocalDateTime.of(2026, 12, 11, 7, 0), result)
     }
+
+    @Test
+    fun weeklyAlarmAlreadyPassedTodayRingsNextWeek() {
+        val wednesdays = Alarm(hour = 7, days = setOf(DayOfWeek.WEDNESDAY))
+        val now = LocalDateTime.of(2026, 12, 9, 8, 0)
+
+        val result = nextTrigger(wednesdays, now)
+
+        assertEquals(LocalDateTime.of(2026, 12, 16, 7, 0), result)
+    }
 }
