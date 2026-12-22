@@ -1,7 +1,5 @@
 package com.example.getchoasap.ringing
 
-import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,14 +12,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.motion.MotionCheck
+import com.example.getchoasap.motion.MotionState
+import com.example.getchoasap.motion.UnavailableReason
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -34,34 +33,41 @@ class AlarmActivity : ComponentActivity() {
             AlarmService.ringing.first { ringing -> !ringing }
             finish()
         }
-        val hasCameraPermission = ContextCompat.checkSelfPermission(
-            this, Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
         setContent {
             GetchoasapTheme {
+                var motion by remember { mutableStateOf<MotionState>(MotionState.Measuring(0f)) }
                 Column(modifier = Modifier.fillMaxSize().padding(32.dp)) {
                     Text(
                         "Wake Up!"
                     )
-                    if (hasCameraPermission) {
-                        var progress by remember { mutableFloatStateOf(0f) }
-                        LinearProgressIndicator(
-                            progress = { progress },
+                    when (val state = motion) {
+                        is MotionState.Measuring -> LinearProgressIndicator(
+                            progress = { state.progress },
                             modifier = Modifier.fillMaxWidth()
                         )
-                        MotionCheck(
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            onProgress = { value ->
-                                progress = value
-                                if (value >= 1f) AlarmService.stop(this@AlarmActivity)
-                            }
-                        )
-                    } else {
-                        Text("Camera permission is off")
+                        is MotionState.Unavailable -> Text(messageFor(state.reason))
                     }
+                    MotionCheck(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        onState = { state ->
+                            motion = state
+                            if (state is MotionState.Measuring && state.progress >= 1f) {
+                                AlarmService.stop(this@AlarmActivity)
+                            }
+                        }
+                    )
                     Button(onClick = { AlarmService.stop(this@AlarmActivity) }) { Text("Stop") }
                 }
             }
         }
+    }
+
+    private fun messageFor(reason: UnavailableReason): String {
+        val problem = when (reason) {
+            UnavailableReason.NO_PERMISSION -> "Camera permission is off."
+            UnavailableReason.NO_FRONT_CAMERA -> "No front camera found."
+            UnavailableReason.DETECTION_FAILING -> "Movement detection isn't working."
+        }
+        return "$problem Use the Stop button."
     }
 }

@@ -13,13 +13,14 @@ import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import kotlin.math.max
 
-class PoseAnalyzer(private val onProgress: (Float) -> Unit) : ImageAnalysis.Analyzer {
+class PoseAnalyzer(private val onState: (MotionState) -> Unit) : ImageAnalysis.Analyzer {
     private val detector = PoseDetection.getClient(
         PoseDetectorOptions.Builder()
             .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
             .build()
     )
     private val motionDetector = MotionDetector()
+    private val failureWatch = FailureWatch()
     private val trackedPoints = listOf(
         PoseLandmark.NOSE,
         PoseLandmark.LEFT_SHOULDER, PoseLandmark.RIGHT_SHOULDER,
@@ -39,12 +40,19 @@ class PoseAnalyzer(private val onProgress: (Float) -> Unit) : ImageAnalysis.Anal
         val input = InputImage.fromMediaImage(mediaImage, image.imageInfo.rotationDegrees)
         detector.process(input)
             .addOnSuccessListener { pose -> onPose(pose, frameSize) }
-            .addOnFailureListener { error -> Log.e("Pose", "detection failed", error) }
+            .addOnFailureListener { error -> onFailure(error) }
             .addOnCompleteListener { image.close() }
     }
 
     fun close() {
         detector.close()
+    }
+
+    private fun onFailure(error: Exception) {
+        Log.e("Pose", "detection failed", error)
+        if (failureWatch.failed(SystemClock.elapsedRealtime())) {
+            onState(MotionState.Unavailable(UnavailableReason.DETECTION_FAILING))
+        }
     }
 
     private fun onPose(pose: Pose, frameSize: Float) {
@@ -57,7 +65,8 @@ class PoseAnalyzer(private val onProgress: (Float) -> Unit) : ImageAnalysis.Anal
             }
         }.toMap()
         val progress = motionDetector.update(points, SystemClock.elapsedRealtime())
-        onProgress(progress)
+        failureWatch.succeeded()
+        onState(MotionState.Measuring(progress))
 
         val now = SystemClock.elapsedRealtime()
         if (now - lastLogTime < 500) return

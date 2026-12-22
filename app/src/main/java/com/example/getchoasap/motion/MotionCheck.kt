@@ -1,5 +1,7 @@
 package com.example.getchoasap.motion
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -17,17 +19,33 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.concurrent.Executors
 
 @Composable
-fun MotionCheck(modifier: Modifier = Modifier, onProgress: (Float) -> Unit = {}) {
+fun MotionCheck(modifier: Modifier = Modifier, onState: (MotionState) -> Unit) {
+    val context = LocalContext.current
+    val hasPermission = remember {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    }
+    if (hasPermission) {
+        CameraMotionCheck(modifier, onState)
+    } else {
+        LaunchedEffect(Unit) {
+            onState(MotionState.Unavailable(UnavailableReason.NO_PERMISSION))
+        }
+    }
+}
+
+@Composable
+private fun CameraMotionCheck(modifier: Modifier, onState: (MotionState) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
-    val currentOnProgress by rememberUpdatedState(onProgress)
-    val poseAnalyzer = remember { PoseAnalyzer { progress -> currentOnProgress(progress) } }
+    val currentOnState by rememberUpdatedState(onState)
+    val poseAnalyzer = remember { PoseAnalyzer { state -> currentOnState(state) } }
     val analysis = remember {
         ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -50,6 +68,8 @@ fun MotionCheck(modifier: Modifier = Modifier, onProgress: (Float) -> Unit = {})
         val camera = CameraSelector.DEFAULT_FRONT_CAMERA
         if (cameraProvider.hasCamera(camera)) {
             cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+        } else {
+            currentOnState(MotionState.Unavailable(UnavailableReason.NO_FRONT_CAMERA))
         }
     }
 
