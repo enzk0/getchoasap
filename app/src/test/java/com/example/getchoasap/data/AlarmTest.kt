@@ -21,13 +21,6 @@ class AlarmTest {
         assertEquals("Every day", Alarm(hour = 7, days = DayOfWeek.values().toSet()).repeatText)
     }
 
-    @Test
-    fun detailsPutTheLabelBeforeTheRepeatDays() {
-        val monday = setOf(DayOfWeek.MONDAY)
-        assertEquals("meds, Mon", Alarm(hour = 7, label = "meds", days = monday).details)
-        assertEquals("Mon", Alarm(hour = 7, days = monday).details)
-    }
-
     private fun timeAndPeriodAt(hour: Int, minute: Int): Pair<String, String> {
         val alarm = Alarm(hour = hour, minute = minute)
         return alarm.timeText to alarm.period

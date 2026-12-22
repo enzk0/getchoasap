@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,18 +102,24 @@ fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) 
                     modifier = Modifier.alignByBaseline()
                 )
             }
-            Text(
-                text = alarm.details,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            AlarmDetails(label = alarm.label, repeatText = alarm.repeatText)
         }
         Switch(
             checked = alarm.enabled,
             onCheckedChange = { newValue -> onToggle(alarm, newValue) }
         )
+    }
+}
+
+@Composable
+private fun AlarmDetails(label: String?, repeatText: String) {
+    val style = MaterialTheme.typography.bodyMedium
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (label != null) {
+            Text(text = "$label,", style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(text = repeatText, style = style, color = color)
     }
 }
 

@@ -39,7 +39,4 @@ data class Alarm(
             7 -> "Every day"
             else -> days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.US) }
         }
-
-    val details: String
-        get() = listOfNotNull(label, repeatText).joinToString(", ")
 }
