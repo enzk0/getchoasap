@@ -1,6 +1,5 @@
-package com.example.getchoasap.schedule
+package com.example.getchoasap.data
 
-import com.example.getchoasap.data.Alarm
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.DayOfWeek

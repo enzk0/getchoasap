@@ -5,14 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.example.getchoasap.GetchoasapApp
-import com.example.getchoasap.schedule.AndroidAlarmClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val alarmId = intent.getIntExtra(AndroidAlarmClock.EXTRA_ALARM_ID, -1)
+        val alarmId = intent.getIntExtra(EXTRA_ALARM_ID, -1)
         val repository = (context.applicationContext as GetchoasapApp).alarmRepository
         val result = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
@@ -25,5 +24,9 @@ class AlarmReceiver : BroadcastReceiver() {
                 result.finish()
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_ALARM_ID = "alarmId"
     }
 }
