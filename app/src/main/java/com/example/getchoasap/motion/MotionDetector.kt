@@ -25,11 +25,10 @@ class MotionDetector(
         lastMove = if (timeMs - oldTime >= windowMs) averageMove(oldPoints, points) else 0f
         val moving = lastMove >= minMove
 
+        if (timeMs - lastMoveTime > pauseAllowedMs) streakStart = null
         if (moving) {
             lastMoveTime = timeMs
             if (streakStart == null) streakStart = timeMs
-        } else if (timeMs - lastMoveTime > pauseAllowedMs) {
-            streakStart = null
         }
 
         val start = streakStart ?: return 0f

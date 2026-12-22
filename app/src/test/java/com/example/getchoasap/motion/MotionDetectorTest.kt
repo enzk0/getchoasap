@@ -59,6 +59,13 @@ class MotionDetectorTest {
     }
 
     @Test
+    fun aGapInFramesStartsOver() {
+        val detector = MotionDetector(requiredMs = 10_000, pauseAllowedMs = 1_000, windowMs = 100)
+        dance(detector, 0, 1_500)
+        assertEquals(0f, detector.update(wrist(0.4f), 21_500), 0.02f)
+    }
+
+    @Test
     fun nobodyInViewMakesNoProgress() {
         val detector = MotionDetector(windowMs = 100)
         var progress = 0f
