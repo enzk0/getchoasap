@@ -33,10 +33,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.ringing.AlarmActivity
+import com.example.getchoasap.ringing.AlarmService
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -44,6 +50,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                AlarmService.ringing.collect { ringing ->
+                    if (ringing) startActivity(AlarmActivity.intent(this@MainActivity))
+                }
+            }
+        }
         setContent {
             GetchoasapTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->

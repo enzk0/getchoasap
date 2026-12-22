@@ -34,7 +34,7 @@ class AlarmService : Service() {
         val stop = intent(this).setAction(ACTION_STOP)
         val stopPending = PendingIntent.getService(this@AlarmService, 0, stop, PendingIntent.FLAG_IMMUTABLE)
 
-        val openScreen = Intent(this@AlarmService, AlarmActivity::class.java)
+        val openScreen = AlarmActivity.intent(this)
         val openScreenPending = PendingIntent.getActivity(this@AlarmService, 1, openScreen, PendingIntent.FLAG_IMMUTABLE)
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)

@@ -1,7 +1,10 @@
 package com.example.getchoasap.ringing
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
@@ -34,6 +37,7 @@ class AlarmActivity : ComponentActivity() {
             finish()
         }
         setContent {
+            BackHandler {}
             GetchoasapTheme {
                 var motion by remember { mutableStateOf<MotionState>(MotionState.Measuring(0f)) }
                 Column(modifier = Modifier.fillMaxSize().padding(32.dp)) {
@@ -69,5 +73,11 @@ class AlarmActivity : ComponentActivity() {
             UnavailableReason.DETECTION_FAILING -> "Movement detection isn't working."
         }
         return "$problem Use the Stop button."
+    }
+
+    companion object {
+        fun intent(context: Context): Intent =
+            Intent(context, AlarmActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
     }
 }
