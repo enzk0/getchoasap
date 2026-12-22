@@ -2,8 +2,10 @@ package com.example.getchoasap.ringing
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +34,10 @@ import kotlinx.coroutines.launch
 class AlarmActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         lifecycleScope.launch {
             AlarmService.ringing.first { ringing -> !ringing }
             finish()
@@ -40,27 +46,29 @@ class AlarmActivity : ComponentActivity() {
             BackHandler {}
             GetchoasapTheme {
                 var motion by remember { mutableStateOf<MotionState>(MotionState.Measuring(0f)) }
-                Column(modifier = Modifier.fillMaxSize().padding(32.dp)) {
-                    Text(
-                        "Wake Up!"
-                    )
-                    when (val state = motion) {
-                        is MotionState.Measuring -> LinearProgressIndicator(
-                            progress = { state.progress },
-                            modifier = Modifier.fillMaxWidth()
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.fillMaxSize().padding(32.dp)) {
+                        Text(
+                            "Wake Up!"
                         )
-                        is MotionState.Unavailable -> Text(messageFor(state.reason))
-                    }
-                    MotionCheck(
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        onState = { state ->
-                            motion = state
-                            if (state is MotionState.Measuring && state.progress >= 1f) {
-                                AlarmService.stop(this@AlarmActivity)
-                            }
+                        when (val state = motion) {
+                            is MotionState.Measuring -> LinearProgressIndicator(
+                                progress = { state.progress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            is MotionState.Unavailable -> Text(messageFor(state.reason))
                         }
-                    )
-                    Button(onClick = { AlarmService.stop(this@AlarmActivity) }) { Text("Stop") }
+                        MotionCheck(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            onState = { state ->
+                                motion = state
+                                if (state is MotionState.Measuring && state.progress >= 1f) {
+                                    AlarmService.stop(this@AlarmActivity)
+                                }
+                            }
+                        )
+                        Button(onClick = { AlarmService.stop(this@AlarmActivity) }) { Text("Stop") }
+                    }
                 }
             }
         }
