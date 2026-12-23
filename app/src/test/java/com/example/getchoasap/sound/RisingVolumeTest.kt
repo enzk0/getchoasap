@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.sound
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -1,9 +1,9 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.sound
 
 import android.media.RingtoneManager
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.IOException
 
 class AlarmSoundTest {
     private val log = mutableListOf<String>()

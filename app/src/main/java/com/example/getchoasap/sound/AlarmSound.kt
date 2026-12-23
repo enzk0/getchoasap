@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.sound
 
 import android.content.Context
 import android.media.AudioAttributes

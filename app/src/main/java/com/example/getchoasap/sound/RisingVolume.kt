@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.sound
 
 private const val START_VOLUME = 0.2f
 private const val RISE_MS = 30_000f

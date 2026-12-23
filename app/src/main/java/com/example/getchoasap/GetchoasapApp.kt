@@ -7,9 +7,9 @@ import androidx.room.Room
 import com.example.getchoasap.data.AlarmDatabase
 import com.example.getchoasap.data.AlarmRepository
 import com.example.getchoasap.ringing.AndroidWakeUpNotices
-import com.example.getchoasap.ringing.OwnRingtones
 import com.example.getchoasap.schedule.AndroidAlarmClock
 import com.example.getchoasap.schedule.AndroidNextRingClock
+import com.example.getchoasap.sound.OwnRingtones
 import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first

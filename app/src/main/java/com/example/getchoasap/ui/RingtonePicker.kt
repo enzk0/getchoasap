@@ -34,12 +34,12 @@ import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.example.getchoasap.getchoasapApp
-import com.example.getchoasap.ringing.AlarmSound
-import com.example.getchoasap.ringing.OwnRingtones
+import com.example.getchoasap.sound.AlarmSound
+import com.example.getchoasap.sound.OwnRingtones
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 private const val DEFAULT_NAME = "Default"
 private const val NOT_AVAILABLE = "Not available"
