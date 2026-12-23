@@ -17,7 +17,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class AlarmViewModel(private val repository: AlarmRepository, streak: Flow<Streak>) : ViewModel() {
+class AlarmViewModel(
+    private val repository: AlarmRepository,
+    streak: Flow<Streak>,
+    onOpened: suspend () -> Unit
+) : ViewModel() {
     val alarms = repository.alarms
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val streak = streak
@@ -28,7 +32,7 @@ class AlarmViewModel(private val repository: AlarmRepository, streak: Flow<Strea
 
     init {
         viewModelScope.launch {
-            repository.restoreAll()
+            onOpened()
         }
     }
 
@@ -58,7 +62,10 @@ class AlarmViewModel(private val repository: AlarmRepository, streak: Flow<Strea
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as GetchoasapApp
-                AlarmViewModel(app.alarmRepository, app.wakeUp.streak)
+                AlarmViewModel(app.alarmRepository, app.wakeUp.streak) {
+                    app.restore()
+                    app.deleteUnusedRingtones()
+                }
             }
         }
     }

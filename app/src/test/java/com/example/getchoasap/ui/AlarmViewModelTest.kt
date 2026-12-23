@@ -28,7 +28,7 @@ class AlarmViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = AlarmViewModel(AlarmRepository(dao, alarmClock), flowOf(Streak()))
+        viewModel = AlarmViewModel(AlarmRepository(dao, alarmClock), flowOf(Streak()), onOpened = {})
     }
 
     @After

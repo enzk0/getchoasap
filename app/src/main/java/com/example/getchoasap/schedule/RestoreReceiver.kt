@@ -9,9 +9,6 @@ import com.example.getchoasap.inBackground
 class RestoreReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Log.d("Alarm", "restore after ${intent.action}")
-        inBackground(context) { app ->
-            app.alarmRepository.restoreAll()
-            app.wakeUp.restore()
-        }
+        inBackground(context) { app -> app.restore() }
     }
 }

@@ -2,13 +2,18 @@ package com.example.getchoasap
 
 import android.app.Application
 import android.content.Context
+import androidx.core.net.toUri
 import androidx.room.Room
 import com.example.getchoasap.data.AlarmDatabase
 import com.example.getchoasap.data.AlarmRepository
 import com.example.getchoasap.ringing.AndroidWakeUpNotices
+import com.example.getchoasap.ringing.OwnRingtones
 import com.example.getchoasap.ringing.WakeUp
 import com.example.getchoasap.schedule.AndroidAlarmClock
 import com.example.getchoasap.schedule.AndroidNextRingClock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 class GetchoasapApp : Application() {
     private val database by lazy {
@@ -23,6 +28,17 @@ class GetchoasapApp : Application() {
             nextRing = AndroidNextRingClock(this),
             notices = AndroidWakeUpNotices(this)
         )
+    }
+    val ownRingtones by lazy { OwnRingtones(noBackupFilesDir.resolve("ringtones")) }
+
+    suspend fun restore() {
+        alarmRepository.restoreAll()
+        wakeUp.restore()
+    }
+
+    suspend fun deleteUnusedRingtones() = withContext(Dispatchers.IO) {
+        val used = alarmRepository.alarms.first().mapNotNull { alarm -> alarm.ringtone?.toUri()?.lastPathSegment }
+        ownRingtones.deleteUnused(used.toSet())
     }
 }
 

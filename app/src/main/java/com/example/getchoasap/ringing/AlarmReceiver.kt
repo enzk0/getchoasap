@@ -12,8 +12,7 @@ class AlarmReceiver : BroadcastReceiver() {
         inBackground(context) { app ->
             app.alarmRepository.rang(alarmId)?.let { alarm ->
                 Log.d("Alarm", "ring ${alarm.id}")
-                app.wakeUp.start(alarm)
-                AlarmService.start(context)
+                ringWith(context) { start(alarm) }
             }
         }
     }

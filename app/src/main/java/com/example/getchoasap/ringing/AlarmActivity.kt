@@ -38,9 +38,9 @@ class AlarmActivity : ComponentActivity() {
         )
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycleScope.launch {
-            if (savedInstanceState == null && intent.action == ACTION_RING_NOW) {
-                wakeUp.ringNow()
-                if (wakeUp.ring.value != null) AlarmService.start(this@AlarmActivity, quietly = true)
+            val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+            if (savedInstanceState == null && intent.action == ACTION_RING_NOW && !fromHistory) {
+                ringWith(this@AlarmActivity, quietly = true) { ringNow() }
             }
             wakeUp.ring.first { ring -> ring == null }
             finish()

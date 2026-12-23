@@ -2,12 +2,14 @@ package com.example.getchoasap.ui
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
 import android.net.Uri
-import android.provider.DocumentsContract
 import android.provider.OpenableColumns
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.foundation.layout.Box
@@ -21,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,9 +33,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleStartEffect
+import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.ringing.AlarmSound
+import com.example.getchoasap.ringing.OwnRingtones
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 private const val DEFAULT_NAME = "Default"
 private const val NOT_AVAILABLE = "Not available"
@@ -40,6 +48,9 @@ private const val NOT_AVAILABLE = "Not available"
 fun RingtonePicker(selected: String?, onChange: (String?) -> Unit) {
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
+    var copying by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val currentOnChange by rememberUpdatedState(onChange)
     val name by produceState(DEFAULT_NAME, selected) {
         value = if (selected == null) DEFAULT_NAME else withContext(Dispatchers.IO) { nameOf(context, selected.toUri()) }
     }
@@ -53,15 +64,23 @@ fun RingtonePicker(selected: String?, onChange: (String?) -> Unit) {
     }
     val ownFiles = rememberLauncherForActivityResult(StartActivityForResult()) { result ->
         result.data?.data?.let { file ->
-            context.contentResolver.takePersistableUriPermission(file, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            onChange(file.toString())
+            scope.launch {
+                copying = true
+                val copy = withContext(Dispatchers.IO) { copyOf(context, file) }
+                copying = false
+                if (copy != null) {
+                    currentOnChange(copy.toUri().toString())
+                } else {
+                    Toast.makeText(context, "This file can't be used", Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.weight(1f)) {
             TextButton(onClick = { menuOpen = true }) {
-                Text("Ringtone: $name", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Ringtone: ${if (copying) "copying…" else name}", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(text = { Text(DEFAULT_NAME) }, onClick = {
@@ -122,15 +141,24 @@ private fun ownFilesIntent() = Intent(Intent.ACTION_OPEN_DOCUMENT)
 
 private fun nameOf(context: Context, sound: Uri): String =
     try {
-        if (DocumentsContract.isDocumentUri(context, sound)) {
-            context.contentResolver
-                .query(sound, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-                ?.substringBeforeLast('.')
-                ?: NOT_AVAILABLE
+        if (sound.scheme == ContentResolver.SCHEME_FILE) {
+            OwnRingtones.nameOf(sound.lastPathSegment.orEmpty())
         } else {
             sound.getQueryParameter("title") ?: RingtoneManager.getRingtone(context, sound).getTitle(context)
         }
     } catch (e: Exception) {
         NOT_AVAILABLE
+    }
+
+private fun copyOf(context: Context, file: Uri): File? =
+    try {
+        val name = context.contentResolver
+            .query(file, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        context.contentResolver.openInputStream(file)?.use { content ->
+            context.getchoasapApp.ownRingtones.add(name ?: "My sound", content)
+        }
+    } catch (e: Exception) {
+        Log.w("Alarm", "$file can't be copied", e)
+        null
     }

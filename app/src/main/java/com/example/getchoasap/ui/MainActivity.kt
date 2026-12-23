@@ -58,7 +58,6 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
-        lifecycleScope.launch { getchoasapApp.wakeUp.restore() }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 getchoasapApp.wakeUp.ring.collect { ring ->

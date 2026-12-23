@@ -53,6 +53,7 @@
             android:foregroundServiceType="mediaPlayback" />
         <activity
             android:name=".ringing.AlarmActivity"
+            android:excludeFromRecents="true"
             android:exported="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
