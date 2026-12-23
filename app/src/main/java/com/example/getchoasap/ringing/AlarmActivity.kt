@@ -17,13 +17,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.getchoasapApp
-import com.example.getchoasap.motion.MotionCheck
-import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -69,23 +67,40 @@ class AlarmActivity : ComponentActivity() {
     @Composable
     private fun Challenge(ring: Ring) {
         val started by ring.challengeStarted.collectAsState()
-        var motion by remember { mutableStateOf<ChallengeState>(ChallengeState.Measuring(0f)) }
+        val type by ring.challenge.collectAsState()
         ChallengeScreen(
             started = started,
-            motion = motion,
             secondsUntilStop = secondsUntilStop(ring),
-            onStartChallenge = { lifecycleScope.launch { wakeUp.startChallenge(ring) } },
-            onStop = { lifecycleScope.launch { wakeUp.stop(ring) } },
-            motionCheck = { modifier ->
-                MotionCheck(
-                    modifier = modifier,
-                    onState = { state ->
-                        motion = state
-                        lifecycleScope.launch { wakeUp.report(ring, state) }
+            snoozesLeft = ring.snoozesLeft,
+            onStartChallenge = { change { startChallenge(ring) } },
+            onSnooze = { change { snooze(ring) } },
+            onSwitchChallenge = ring::switchChallenge,
+            onStop = { change { stop(ring) } },
+            challenge = { modifier ->
+                when (type) {
+                    ChallengeType.MOTION -> MotionPanel(
+                        onState = { state -> change { report(ring, state) } },
+                        modifier = modifier
+                    )
+                    ChallengeType.MATH -> {
+                        val math = ring.math
+                        val progress by math.progress.collectAsState()
+                        MathPanel(
+                            progress = progress,
+                            onAnswer = { number ->
+                                val state = math.answer(number)
+                                change { report(ring, state) }
+                            },
+                            modifier = modifier
+                        )
                     }
-                )
+                }
             }
         )
+    }
+
+    private fun change(work: suspend WakeUp.() -> Unit) {
+        lifecycleScope.launch { wakeUp.work() }
     }
 
     companion object {
