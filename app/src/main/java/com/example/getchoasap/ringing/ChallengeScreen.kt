@@ -23,8 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.getchoasap.challenge.math.MathPanel
-import com.example.getchoasap.challenge.math.MathProgress
-import com.example.getchoasap.challenge.math.Question
 import com.example.getchoasap.theme.GetchoasapTheme
 
 @Composable
@@ -58,9 +56,18 @@ fun ChallengeScreen(
     }
     Surface(modifier = Modifier.fillMaxSize()) {
         BoxWithConstraints(modifier = Modifier.safeDrawingPadding().padding(24.dp)) {
-            if (maxWidth > maxHeight) {
-                Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    main(Modifier.weight(1f).fillMaxHeight())
+            val wide = maxWidth > maxHeight
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (!wide) Title()
+                    main(Modifier.weight(1f).fillMaxWidth())
+                    if (!wide) buttons()
+                }
+                if (wide) {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
@@ -69,15 +76,6 @@ fun ChallengeScreen(
                         Title()
                         buttons()
                     }
-                }
-            } else {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Title()
-                    main(Modifier.weight(1f).fillMaxWidth())
-                    buttons()
                 }
             }
         }
@@ -116,7 +114,7 @@ private fun BeforeStartPreview() {
 private fun MathPreview() {
     GetchoasapTheme {
         ChallengeScreen(true, 18, 1, {}, {}, {}, {}) { modifier ->
-            MathPanel(MathProgress(Question("7 × 8", 56), correct = 1), {}, modifier)
+            MathPanel({}, modifier)
         }
     }
 }

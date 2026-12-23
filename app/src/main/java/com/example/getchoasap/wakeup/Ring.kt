@@ -1,10 +1,11 @@
 package com.example.getchoasap.wakeup
 
 import com.example.getchoasap.challenge.ChallengeState
-import com.example.getchoasap.challenge.math.MathChallenge
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeType
+import com.example.getchoasap.data.randomOther
 import java.time.ZonedDateTime
+import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,8 @@ class Ring(
     val snoozesUsed: Int,
     val snoozesLeft: Int,
     firstChallenge: ChallengeType,
-    startedMs: Long
+    startedMs: Long,
+    private val random: Random = Random.Default
 ) {
     val isFirst: Boolean = snoozesUsed == 0
     private val wait = StopWait()
@@ -28,8 +30,6 @@ class Ring(
     val challengeStarted: StateFlow<Boolean> = _challengeStarted.asStateFlow()
     private val _challenge = MutableStateFlow(firstChallenge)
     val challenge: StateFlow<ChallengeType> = _challenge.asStateFlow()
-    var math = MathChallenge()
-        private set
 
     fun startChallenge(nowMs: Long) {
         if (challengeStarted.value) return
@@ -43,8 +43,7 @@ class Ring(
     }
 
     fun switchChallenge() {
-        _challenge.value = if (challenge.value == ChallengeType.MOTION) ChallengeType.MATH else ChallengeType.MOTION
-        math = MathChallenge()
+        _challenge.value = ChallengeType.entries.randomOther(challenge.value, random)
         challengeUnavailable = false
     }
 

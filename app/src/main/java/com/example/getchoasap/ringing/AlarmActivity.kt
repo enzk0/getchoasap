@@ -20,9 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import com.example.getchoasap.challenge.math.MathPanel
-import com.example.getchoasap.challenge.motion.MotionPanel
-import com.example.getchoasap.data.ChallengeType
+import com.example.getchoasap.challenge.ChallengePanel
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.theme.GetchoasapTheme
 import com.example.getchoasap.wakeup.Ring
@@ -81,24 +79,11 @@ class AlarmActivity : ComponentActivity() {
             onSwitchChallenge = ring::switchChallenge,
             onStop = { change { stop(ring) } },
             challenge = { modifier ->
-                when (type) {
-                    ChallengeType.MOTION -> MotionPanel(
-                        onState = { state -> change { report(ring, ChallengeType.MOTION, state) } },
-                        modifier = modifier
-                    )
-                    ChallengeType.MATH -> {
-                        val math = ring.math
-                        val progress by math.progress.collectAsState()
-                        MathPanel(
-                            progress = progress,
-                            onAnswer = { number ->
-                                val state = math.answer(number)
-                                change { report(ring, ChallengeType.MATH, state) }
-                            },
-                            modifier = modifier
-                        )
-                    }
-                }
+                ChallengePanel(
+                    type = type,
+                    onState = { from, state -> change { report(ring, from, state) } },
+                    modifier = modifier
+                )
             }
         )
     }

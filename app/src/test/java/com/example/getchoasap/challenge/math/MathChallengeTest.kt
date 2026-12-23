@@ -7,32 +7,34 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MathChallengeTest {
-    private val challenge = MathChallenge(Random(1))
-    private val rightAnswer get() = challenge.progress.value.question.answer
+    private val random = Random(1)
+    private val start = MathChallenge(nextQuestion(random))
+
+    private fun MathChallenge.answerRight() = answer(question.answer, random)
 
     @Test
     fun threeRightAnswersFinishIt() {
-        assertEquals(1 / 3f, challenge.answer(rightAnswer).progress, 0.001f)
-        assertEquals(2 / 3f, challenge.answer(rightAnswer).progress, 0.001f)
-        assertEquals(1f, challenge.answer(rightAnswer).progress, 0f)
+        val first = start.answerRight()
+        val second = first.answerRight()
+        assertEquals(1 / 3f, first.progress, 0.001f)
+        assertEquals(2 / 3f, second.progress, 0.001f)
+        assertEquals(1f, second.answerRight().progress, 0f)
     }
 
     @Test
     fun aRightAnswerBringsANewQuestion() {
-        val first = challenge.progress.value.question
-        challenge.answer(rightAnswer)
-        assertNotEquals(first, challenge.progress.value.question)
-        assertEquals(1, challenge.progress.value.correct)
+        val next = start.answerRight()
+        assertNotEquals(start.question, next.question)
+        assertEquals(1, next.correct)
     }
 
     @Test
     fun aWrongAnswerKeepsTheCountAndBringsANewQuestion() {
-        challenge.answer(rightAnswer)
-        val second = challenge.progress.value.question
-        assertEquals(1 / 3f, challenge.answer(rightAnswer + 1).progress, 0.001f)
-        assertNotEquals(second, challenge.progress.value.question)
-        assertTrue(challenge.progress.value.lastWasWrong)
-        assertEquals(1, challenge.progress.value.correct)
+        val first = start.answerRight()
+        val next = first.answer(first.question.answer + 1, random)
+        assertNotEquals(first.question, next.question)
+        assertTrue(next.lastWasWrong)
+        assertEquals(1, next.correct)
     }
 
     @Test

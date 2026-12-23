@@ -6,6 +6,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import com.example.getchoasap.challenge.title
 import com.example.getchoasap.data.ChallengeChoice
 
 @Composable
@@ -15,14 +16,8 @@ fun ChallengePicker(selected: ChallengeChoice, onChange: (ChallengeChoice) -> Un
             FilterChip(
                 selected = choice == selected,
                 onClick = { onChange(choice) },
-                label = { Text(nameOf(choice)) }
+                label = { Text(choice.type?.title ?: "Random") }
             )
         }
     }
-}
-
-private fun nameOf(choice: ChallengeChoice): String = when (choice) {
-    ChallengeChoice.MOTION -> "Move"
-    ChallengeChoice.MATH -> "Math"
-    ChallengeChoice.RANDOM -> "Random"
 }

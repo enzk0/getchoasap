@@ -3,7 +3,6 @@ package com.example.getchoasap.wakeup
 import android.os.SystemClock
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.ChallengeChoice
 import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
@@ -115,8 +114,9 @@ class WakeUp(
             firstRing = firstRing,
             snoozesUsed = snoozesUsed,
             snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - snoozesUsed,
-            firstChallenge = firstChallengeFor(alarm.challenge),
-            startedMs = elapsedMs()
+            firstChallenge = alarm.challenge.type ?: ChallengeType.entries.random(random),
+            startedMs = elapsedMs(),
+            random = random
         )
         saveRinging(ring)
         notices.clear()
@@ -157,12 +157,6 @@ class WakeUp(
         } finally {
             _ring.value = null
         }
-    }
-
-    private fun firstChallengeFor(choice: ChallengeChoice): ChallengeType = when (choice) {
-        ChallengeChoice.MOTION -> ChallengeType.MOTION
-        ChallengeChoice.MATH -> ChallengeType.MATH
-        ChallengeChoice.RANDOM -> ChallengeType.entries.random(random)
     }
 
     private fun historyOf(

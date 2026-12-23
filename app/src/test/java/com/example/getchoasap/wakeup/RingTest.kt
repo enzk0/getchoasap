@@ -70,11 +70,4 @@ class RingTest {
         ring.switchChallenge()
         assertEquals(ChallengeType.MOTION, ring.challenge.value)
     }
-
-    @Test
-    fun switchingRestartsTheMath() {
-        ring.math.answer(ring.math.progress.value.question.answer)
-        ring.switchChallenge()
-        assertEquals(0, ring.math.progress.value.correct)
-    }
 }

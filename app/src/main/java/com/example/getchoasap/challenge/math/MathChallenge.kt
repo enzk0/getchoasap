@@ -1,41 +1,27 @@
 package com.example.getchoasap.challenge.math
 
-import com.example.getchoasap.challenge.ChallengeState
 import kotlin.random.Random
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 data class Question(val text: String, val answer: Int)
 
-data class MathProgress(val question: Question, val correct: Int = 0, val lastWasWrong: Boolean = false)
+data class MathChallenge(val question: Question, val correct: Int = 0, val lastWasWrong: Boolean = false) {
+    val progress: Float get() = (correct / NEEDED.toFloat()).coerceAtMost(1f)
 
-class MathChallenge(private val random: Random = Random.Default) {
-    private val _progress = MutableStateFlow(MathProgress(nextQuestion(random)))
-    val progress: StateFlow<MathProgress> = _progress.asStateFlow()
-
-    fun answer(number: Int): ChallengeState.Measuring {
-        _progress.update { current ->
-            val right = number == current.question.answer
-            MathProgress(
-                question = differentQuestion(current.question),
-                correct = if (right) current.correct + 1 else current.correct,
-                lastWasWrong = !right
-            )
-        }
-        return ChallengeState.Measuring((_progress.value.correct / NEEDED.toFloat()).coerceAtMost(1f))
+    fun answer(number: Int, random: Random = Random.Default): MathChallenge {
+        val right = number == question.answer
+        return MathChallenge(
+            question = generateSequence { nextQuestion(random) }.first { it != question },
+            correct = if (right) correct + 1 else correct,
+            lastWasWrong = !right
+        )
     }
-
-    private fun differentQuestion(old: Question): Question =
-        generateSequence { nextQuestion(random) }.first { it != old }
 
     companion object {
         const val NEEDED = 3
     }
 }
 
-fun nextQuestion(random: Random): Question {
+fun nextQuestion(random: Random = Random.Default): Question {
     val a = random.nextInt(1, 100)
     val b = random.nextInt(1, 100)
     val x = random.nextInt(2, 13)

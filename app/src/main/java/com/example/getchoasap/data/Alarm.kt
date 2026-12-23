@@ -41,5 +41,3 @@ data class Alarm(
             else -> days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.US) }
         }
 }
-
-enum class ChallengeChoice { MOTION, MATH, RANDOM }

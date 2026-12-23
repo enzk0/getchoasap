@@ -18,5 +18,3 @@ data class HistoryEntry(
 )
 
 enum class Ending { PASSED, WAITED, UNAVAILABLE, MISSED }
-
-enum class ChallengeType { MOTION, MATH }
