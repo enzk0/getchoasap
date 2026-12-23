@@ -36,9 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -56,6 +53,7 @@ import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.ringing.AlarmService
 import com.example.getchoasap.ui.theme.GetchoasapTheme
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 class MainActivity : ComponentActivity() {
@@ -74,14 +72,39 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             GetchoasapTheme {
-                AlarmScreen()
+                AskForPermissions()
+                val viewModel: AlarmViewModel = viewModel(factory = AlarmViewModel.Factory)
+                val alarms by viewModel.alarms.collectAsState()
+                AlarmScreen(
+                    alarms = alarms,
+                    draft = viewModel.draft,
+                    onEdit = viewModel::edit,
+                    onClose = viewModel::closeEditor,
+                    onSave = viewModel::save,
+                    onDelete = viewModel::delete
+                )
             }
         }
     }
 }
 
 @Composable
-fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) -> Unit) {
+private fun AskForPermissions() {
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results -> Log.d("Perm", "results: $results") }
+
+    LaunchedEffect(Unit) {
+        val permissions = mutableListOf(Manifest.permission.CAMERA)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        launcher.launch(permissions.toTypedArray())
+    }
+}
+
+@Composable
+fun AlarmRow(alarm: Alarm, onSave: (Alarm) -> Unit, onClick: (Alarm) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -106,7 +129,7 @@ fun AlarmRow(alarm: Alarm, onToggle: (Alarm, Boolean) -> Unit, onClick: (Alarm) 
         }
         Switch(
             checked = alarm.enabled,
-            onCheckedChange = { newValue -> onToggle(alarm, newValue) }
+            onCheckedChange = { isOn -> onSave(alarm.copy(enabled = isOn)) }
         )
     }
 }
@@ -127,7 +150,7 @@ private fun AlarmDetails(label: String?, repeatText: String) {
 fun AlarmList(
     alarms: List<Alarm>,
     modifier: Modifier = Modifier,
-    onToggle: (Alarm, Boolean) -> Unit,
+    onSave: (Alarm) -> Unit,
     onClick: (Alarm) -> Unit
 ) {
     LazyColumn(
@@ -139,40 +162,29 @@ fun AlarmList(
             CurrentTimeClock(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp))
         }
         items(alarms, key = { it.id }) { alarm ->
-            AlarmRow(alarm, onToggle, onClick)
+            AlarmRow(alarm, onSave, onClick)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewModel()) {
-    val launcher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { results -> Log.d("Perm", "results: $results") }
-
-    LaunchedEffect(Unit) {
-        val permissions = mutableListOf(Manifest.permission.CAMERA)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        launcher.launch(permissions.toTypedArray())
-    }
-
-    var draft by remember { mutableStateOf<Alarm?>(null) }
-    val alarms by viewModel.alarms.collectAsState()
-    draft?.let { alarm ->
+fun AlarmScreen(
+    alarms: List<Alarm>,
+    draft: Alarm?,
+    onEdit: (Alarm) -> Unit,
+    onClose: () -> Unit,
+    onSave: (Alarm) -> Unit,
+    onDelete: (Alarm) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (draft != null) {
         AlarmDialog(
-            alarm = alarm,
-            onDismiss = { draft = null },
-            onSave = { edited ->
-                viewModel.save(edited)
-                draft = null
-            },
-            onDelete = {
-                viewModel.delete(alarm)
-                draft = null
-            }
+            draft = draft,
+            onEdit = onEdit,
+            onClose = onClose,
+            onSave = onSave,
+            onDelete = onDelete
         )
     }
     Scaffold(
@@ -185,7 +197,7 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
             FloatingActionButton(
                 onClick = {
                     val now = LocalTime.now()
-                    draft = Alarm(hour = now.hour, minute = now.minute)
+                    onEdit(Alarm(hour = now.hour, minute = now.minute))
                 },
                 shape = CircleShape
             ) {
@@ -196,16 +208,26 @@ fun AlarmScreen(modifier: Modifier = Modifier, viewModel: AlarmViewModel = viewM
         AlarmList(
             alarms = alarms,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
-            onToggle = viewModel::onToggle,
-            onClick = { draft = it }
+            onSave = onSave,
+            onClick = onEdit
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun AlarmListPreview() {
+fun AlarmScreenPreview() {
     GetchoasapTheme {
-        AlarmScreen()
+        AlarmScreen(
+            alarms = listOf(
+                Alarm(id = 1, hour = 6, minute = 30, label = "Gym", days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
+                Alarm(id = 2, hour = 13, minute = 5, enabled = false)
+            ),
+            draft = null,
+            onEdit = {},
+            onClose = {},
+            onSave = {},
+            onDelete = {}
+        )
     }
 }

@@ -22,10 +22,6 @@ import androidx.compose.material3.TimeScroll
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,14 +33,15 @@ import java.time.DayOfWeek
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmDialog(
-    alarm: Alarm,
-    onDismiss: () -> Unit,
+    draft: Alarm,
+    onEdit: (Alarm) -> Unit,
+    onClose: () -> Unit,
     onSave: (Alarm) -> Unit,
-    onDelete: (() -> Unit)? = null
+    onDelete: (Alarm) -> Unit
 ) {
     val timePickerState = rememberTimePickerState(
-        initialHour = alarm.hour,
-        initialMinute = alarm.minute,
+        initialHour = draft.hour,
+        initialMinute = draft.minute,
         is24Hour = false
     )
     LaunchedEffect(timePickerState) {
@@ -56,18 +53,16 @@ fun AlarmDialog(
             timePickerState.hourInput = newHour
         }
     }
-    var label by remember { mutableStateOf(alarm.label ?: "") }
-    var days by remember { mutableStateOf(alarm.days) }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onClose,
         confirmButton = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (onDelete != null && alarm.id != 0) {
-                    IconButton(onClick = onDelete) {
+                if (draft.id != 0) {
+                    IconButton(onClick = { onDelete(draft) }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_delete),
                             contentDescription = "Delete alarm"
@@ -75,16 +70,15 @@ fun AlarmDialog(
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = onClose) {
                     Text("Cancel")
                 }
                 Button(onClick = {
                     onSave(
-                        alarm.copy(
+                        draft.copy(
                             hour = timePickerState.hour,
                             minute = timePickerState.minute,
-                            label = label.trim().ifEmpty { null },
-                            days = days,
+                            label = draft.label?.trim()?.ifEmpty { null },
                             enabled = true
                         )
                     )
@@ -97,12 +91,12 @@ fun AlarmDialog(
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 TimeScroll(state = timePickerState, shapes = TimePickerDefaults.shapes())
                 OutlinedTextField(
-                    value = label,
-                    onValueChange = { label = it },
+                    value = draft.label ?: "",
+                    onValueChange = { onEdit(draft.copy(label = it)) },
                     label = { Text("Label") },
                     singleLine = true
                 )
-                DayPicker(selected = days, onChange = { days = it })
+                DayPicker(selected = draft.days, onChange = { onEdit(draft.copy(days = it)) })
             }
         }
     )

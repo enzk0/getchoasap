@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.androidx.camera.compose)
     implementation(libs.mlkit.pose.detection)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
