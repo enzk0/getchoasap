@@ -1,10 +1,10 @@
-package com.example.getchoasap.challenge
+package com.example.getchoasap.challenge.math
 
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.random.Random
 
 class MathChallengeTest {
     private val challenge = MathChallenge(Random(1))

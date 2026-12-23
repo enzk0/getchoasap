@@ -1,10 +1,11 @@
-package com.example.getchoasap.challenge
+package com.example.getchoasap.challenge.math
 
+import com.example.getchoasap.challenge.ChallengeState
+import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlin.random.Random
 
 data class Question(val text: String, val answer: Int)
 

@@ -1,13 +1,13 @@
-package com.example.getchoasap.motion
+package com.example.getchoasap.challenge.motion
 
-import com.example.getchoasap.challenge.ChallengeState
-import com.example.getchoasap.challenge.UnavailableReason
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.pose.Pose
 import com.google.mlkit.vision.pose.PoseDetection

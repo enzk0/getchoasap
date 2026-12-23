@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.challenge.math
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,8 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.getchoasap.challenge.MathChallenge
-import com.example.getchoasap.challenge.MathProgress
 
 private const val DELETE = "Del"
 private const val OK = "OK"

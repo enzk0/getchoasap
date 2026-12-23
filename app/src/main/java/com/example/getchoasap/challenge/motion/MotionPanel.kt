@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.challenge.motion
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.UnavailableReason
-import com.example.getchoasap.motion.MotionCheck
 
 @Composable
 fun MotionPanel(onState: (ChallengeState) -> Unit, modifier: Modifier = Modifier) {

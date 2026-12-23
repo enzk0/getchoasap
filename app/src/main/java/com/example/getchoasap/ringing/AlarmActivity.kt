@@ -20,6 +20,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import com.example.getchoasap.challenge.math.MathPanel
+import com.example.getchoasap.challenge.motion.MotionPanel
 import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.theme.GetchoasapTheme

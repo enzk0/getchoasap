@@ -1,4 +1,4 @@
-package com.example.getchoasap.motion
+package com.example.getchoasap.challenge.motion
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

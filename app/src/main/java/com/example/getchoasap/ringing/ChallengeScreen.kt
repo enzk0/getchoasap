@@ -22,8 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.getchoasap.challenge.MathProgress
-import com.example.getchoasap.challenge.Question
+import com.example.getchoasap.challenge.math.MathPanel
+import com.example.getchoasap.challenge.math.MathProgress
+import com.example.getchoasap.challenge.math.Question
 import com.example.getchoasap.theme.GetchoasapTheme
 
 @Composable

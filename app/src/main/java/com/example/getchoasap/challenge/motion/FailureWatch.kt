@@ -1,4 +1,4 @@
-package com.example.getchoasap.motion
+package com.example.getchoasap.challenge.motion
 
 class FailureWatch(private val allowedMs: Long = 5_000) {
     private var failingSince: Long? = null

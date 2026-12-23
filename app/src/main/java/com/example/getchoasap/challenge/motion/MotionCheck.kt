@@ -1,7 +1,5 @@
-package com.example.getchoasap.motion
+package com.example.getchoasap.challenge.motion
 
-import com.example.getchoasap.challenge.ChallengeState
-import com.example.getchoasap.challenge.UnavailableReason
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Log
@@ -24,9 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
+import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
-import java.util.concurrent.Executors
 
 @Composable
 fun MotionCheck(modifier: Modifier = Modifier, onState: (ChallengeState) -> Unit) {
