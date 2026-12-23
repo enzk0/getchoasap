@@ -2,6 +2,7 @@ package com.example.getchoasap.motion
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.util.Log
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.CancellationException
 import java.util.concurrent.Executors
 
 @Composable
@@ -62,14 +64,21 @@ private fun CameraMotionCheck(modifier: Modifier, onState: (MotionState) -> Unit
     }
 
     LaunchedEffect(lifecycleOwner) {
-        val cameraProvider = ProcessCameraProvider.awaitInstance(context)
-        val preview = Preview.Builder().build()
-        preview.setSurfaceProvider { request -> surfaceRequest = request }
-        val camera = CameraSelector.DEFAULT_FRONT_CAMERA
-        if (cameraProvider.hasCamera(camera)) {
-            cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
-        } else {
-            currentOnState(MotionState.Unavailable(UnavailableReason.NO_FRONT_CAMERA))
+        try {
+            val cameraProvider = ProcessCameraProvider.awaitInstance(context)
+            val preview = Preview.Builder().build()
+            preview.setSurfaceProvider { request -> surfaceRequest = request }
+            val camera = CameraSelector.DEFAULT_FRONT_CAMERA
+            if (cameraProvider.hasCamera(camera)) {
+                cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+            } else {
+                currentOnState(MotionState.Unavailable(UnavailableReason.NO_FRONT_CAMERA))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e("Camera", "the camera can't start", e)
+            currentOnState(MotionState.Unavailable(UnavailableReason.CAMERA_FAILED))
         }
     }
 

@@ -78,6 +78,7 @@ class AlarmActivity : ComponentActivity() {
         val problem = when (reason) {
             UnavailableReason.NO_PERMISSION -> "Camera permission is off."
             UnavailableReason.NO_FRONT_CAMERA -> "No front camera found."
+            UnavailableReason.CAMERA_FAILED -> "The camera can't start."
             UnavailableReason.DETECTION_FAILING -> "Movement detection isn't working."
         }
         return "$problem Use the Stop button."
