@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         )
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                getchoasapApp.getcho.alarm.collect { alarm ->
+                getchoasapApp.wakeUp.alarm.collect { alarm ->
                     if (alarm != null) startActivity(AlarmActivity.intent(this@MainActivity))
                 }
             }

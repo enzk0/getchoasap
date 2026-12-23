@@ -39,9 +39,9 @@ class AlarmActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
-        val getcho = getchoasapApp.getcho
+        val wakeUp = getchoasapApp.wakeUp
         lifecycleScope.launch {
-            getcho.alarm.first { alarm -> alarm == null }
+            wakeUp.alarm.first { alarm -> alarm == null }
             finish()
         }
         setContent {
@@ -51,7 +51,7 @@ class AlarmActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     Column(modifier = Modifier.fillMaxSize().padding(32.dp)) {
                         Text(
-                            "Wake Up!"
+                            "Getcho ASAP!"
                         )
                         when (val state = motion) {
                             is MotionState.Measuring -> LinearProgressIndicator(
@@ -64,10 +64,10 @@ class AlarmActivity : ComponentActivity() {
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                             onState = { state ->
                                 motion = state
-                                if (state is MotionState.Measuring) getcho.progress(state.progress)
+                                if (state is MotionState.Measuring) wakeUp.progress(state.progress)
                             }
                         )
-                        Button(onClick = { getcho.stop() }) { Text("Stop") }
+                        Button(onClick = { wakeUp.stop() }) { Text("Stop") }
                     }
                 }
             }

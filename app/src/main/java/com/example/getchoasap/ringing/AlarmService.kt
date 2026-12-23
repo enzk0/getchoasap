@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 
 class AlarmService : Service() {
     private val sound = AlarmSound(this)
-    private val getcho by lazy { getchoasapApp.getcho }
+    private val wakeUp by lazy { getchoasapApp.wakeUp }
     private val scope = MainScope()
     private var waitForEnd: Job? = null
 
@@ -27,7 +27,7 @@ class AlarmService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            getcho.stop()
+            wakeUp.stop()
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -52,22 +52,22 @@ class AlarmService : Service() {
         startForeground(NOTIFICATION_ID, notification)
 
         sound.start()
-        stopWhenGetchoEnds(startId)
+        stopWhenWakeUpEnds(startId)
 
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         sound.stop()
-        if (waitForEnd?.isActive == true) getcho.stop()
+        if (waitForEnd?.isActive == true) wakeUp.stop()
         scope.cancel()
         super.onDestroy()
     }
 
-    private fun stopWhenGetchoEnds(startId: Int) {
+    private fun stopWhenWakeUpEnds(startId: Int) {
         waitForEnd?.cancel()
         waitForEnd = scope.launch {
-            getcho.alarm.first { alarm -> alarm == null }
+            wakeUp.alarm.first { alarm -> alarm == null }
             stopSelf(startId)
         }
     }

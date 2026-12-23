@@ -13,7 +13,7 @@ class AlarmReceiver : BroadcastReceiver() {
         withAlarmRepository(context) { repository ->
             repository.rang(alarmId)?.let { alarm ->
                 Log.d("Alarm", "ring ${alarm.id}")
-                context.getchoasapApp.getcho.start(alarm)
+                context.getchoasapApp.wakeUp.start(alarm)
                 AlarmService.start(context)
             }
         }

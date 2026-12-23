@@ -5,11 +5,11 @@ import android.content.Context
 import androidx.room.Room
 import com.example.getchoasap.data.AlarmDatabase
 import com.example.getchoasap.data.AlarmRepository
-import com.example.getchoasap.ringing.Getcho
+import com.example.getchoasap.ringing.WakeUp
 import com.example.getchoasap.schedule.AndroidAlarmClock
 
 class GetchoasapApp : Application() {
-    val getcho = Getcho()
+    val wakeUp = WakeUp()
     val alarmRepository by lazy {
         val database = Room.databaseBuilder(this, AlarmDatabase::class.java, "alarms.db")
             .fallbackToDestructiveMigration(true)
