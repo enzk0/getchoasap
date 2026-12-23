@@ -1,21 +1,29 @@
 package com.example.getchoasap.ringing
 
+import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.MathChallenge
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeType
-import com.example.getchoasap.data.SavedWakeUp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.ZonedDateTime
 
 const val RING_LENGTH_MS = 5 * 60_000L
 
-class Ring(val wakeUp: SavedWakeUp, val snoozesLeft: Int, firstChallenge: ChallengeType, startedMs: Long) {
-    val alarm: Alarm = wakeUp.alarm
-    val isFirst: Boolean = wakeUp.snoozesUsed == 0
+class Ring(
+    val alarm: Alarm,
+    val firstRing: ZonedDateTime,
+    val snoozesUsed: Int,
+    val snoozesLeft: Int,
+    firstChallenge: ChallengeType,
+    startedMs: Long
+) {
+    val isFirst: Boolean = snoozesUsed == 0
     private val wait = StopWait()
     private var endsMs = startedMs + RING_LENGTH_MS
     var challengeUnavailable = false
+        private set
     private val _challengeStarted = MutableStateFlow(false)
     val challengeStarted: StateFlow<Boolean> = _challengeStarted.asStateFlow()
     private val _challenge = MutableStateFlow(firstChallenge)
@@ -28,6 +36,10 @@ class Ring(val wakeUp: SavedWakeUp, val snoozesLeft: Int, firstChallenge: Challe
         _challengeStarted.value = true
         endsMs = nowMs + RING_LENGTH_MS
         wait.resume(nowMs)
+    }
+
+    fun report(state: ChallengeState) {
+        challengeUnavailable = state is ChallengeState.Unavailable
     }
 
     fun switchChallenge() {

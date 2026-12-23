@@ -51,12 +51,13 @@ class WakeUp(
     suspend fun startChallenge(ring: Ring) = changeIfCurrent(ring) {
         if (!ring.challengeStarted.value) {
             ring.startChallenge(elapsedMs())
-            saveAndBook(ring.wakeUp.withRingEnding(nowMs() + RING_LENGTH_MS))
+            saveRinging(ring)
         }
     }
 
-    suspend fun report(ring: Ring, state: ChallengeState) {
-        ring.challengeUnavailable = state is ChallengeState.Unavailable
+    suspend fun report(ring: Ring, type: ChallengeType, state: ChallengeState) {
+        if (type != ring.challenge.value) return
+        ring.report(state)
         if (state is ChallengeState.Measuring && state.progress >= 1f) end(ring, Ending.PASSED)
     }
 
@@ -65,13 +66,16 @@ class WakeUp(
     }
 
     suspend fun snooze(ring: Ring) = changeIfCurrent(ring) {
-        if (ring.snoozesLeft > 0) {
-            beQuiet(ring.wakeUp.copy(ringEndsAt = nowMs(), nextRingAt = nowMs() + SNOOZE_MS))
-        }
+        if (ring.snoozesLeft > 0) endRingQuietly(ring)
     }
 
-    suspend fun ringNow() = change {
-        if (ring.value == null) unfinished()?.let { saved -> continueRinging(saved) }
+    suspend fun giveUp(ring: Ring) = changeIfCurrent(ring) {
+        if (ring.snoozesUsed < DEFAULT_SNOOZES) {
+            endRingQuietly(ring)
+        } else {
+            miss(ring.saved(ringEndsAt = nowMs(), nextRingAt = null))
+            _ring.value = null
+        }
     }
 
     suspend fun ringAgain() = change {
@@ -79,10 +83,8 @@ class WakeUp(
         if (saved?.nextRingAt != null && nowMs() >= saved.nextRingAt - EARLY_MS) continueRinging(saved)
     }
 
-    suspend fun giveUp(ring: Ring) = changeIfCurrent(ring) {
-        val saved = dao.get()
-        if (saved?.nextRingAt != null) beQuiet(saved) else saved?.let { miss(it) }
-        _ring.value = null
+    suspend fun ringNow() = change {
+        if (ring.value == null) unfinished()?.let { saved -> continueRinging(saved) }
     }
 
     suspend fun restore() = change {
@@ -95,10 +97,12 @@ class WakeUp(
 
     private suspend fun unfinished(): SavedWakeUp? {
         val saved = dao.get() ?: return null
-        if (saved.nextRingAt != null && nowMs() <= saved.nextRingAt + RING_LENGTH_MS) return saved
-        nextRing.cancel()
-        miss(saved)
-        return null
+        if (saved.nextRingAt == null || nowMs() > saved.nextRingAt + RING_LENGTH_MS) {
+            nextRing.cancel()
+            miss(saved)
+            return null
+        }
+        return saved.copy(nextRingAt = minOf(saved.nextRingAt, nowMs() + RING_LENGTH_MS + SNOOZE_MS))
     }
 
     private suspend fun continueRinging(saved: SavedWakeUp) {
@@ -106,32 +110,38 @@ class WakeUp(
     }
 
     private suspend fun beginRing(alarm: Alarm, firstRing: ZonedDateTime, snoozesUsed: Int) {
-        val saved = SavedWakeUp(
+        val ring = Ring(
             alarm = alarm,
             firstRing = firstRing,
             snoozesUsed = snoozesUsed,
-            ringEndsAt = 0,
-            nextRingAt = null
-        ).withRingEnding(nowMs() + RING_LENGTH_MS)
-        saveAndBook(saved)
-        notices.clear()
-        _ring.value = Ring(
-            wakeUp = saved,
-            snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - saved.snoozesUsed,
-            firstChallenge = firstChallengeFor(saved.alarm.challenge),
+            snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - snoozesUsed,
+            firstChallenge = firstChallengeFor(alarm.challenge),
             startedMs = elapsedMs()
         )
+        saveRinging(ring)
+        notices.clear()
+        _ring.value = ring
+    }
+
+    private suspend fun saveRinging(ring: Ring) {
+        val endsAt = nowMs() + RING_LENGTH_MS
+        val nextRingAt = if (ring.snoozesUsed < DEFAULT_SNOOZES) endsAt + SNOOZE_MS else null
+        saveAndBook(ring.saved(endsAt, nextRingAt))
+    }
+
+    private suspend fun endRingQuietly(ring: Ring) {
+        beQuiet(ring.saved(ringEndsAt = nowMs(), nextRingAt = nowMs() + SNOOZE_MS))
+        _ring.value = null
     }
 
     private suspend fun beQuiet(saved: SavedWakeUp) {
         saveAndBook(saved)
         saved.nextRingAt?.let { notices.quietUntil(it) }
-        _ring.value = null
     }
 
     private suspend fun miss(saved: SavedWakeUp) {
         notices.clear()
-        dao.end(historyOf(saved, Ending.MISSED, saved.ringEndsAt, challenge = null))
+        dao.end(historyOf(saved, Ending.MISSED, challenge = null))
         notices.missed(saved.alarm)
     }
 
@@ -142,7 +152,7 @@ class WakeUp(
 
     private suspend fun end(ring: Ring, ending: Ending) = changeIfCurrent(ring) {
         try {
-            dao.end(historyOf(ring.wakeUp, ending, nowMs(), ring.challenge.value))
+            dao.end(historyOf(ring.saved(nowMs(), nextRingAt = null), ending, ring.challenge.value))
             nextRing.cancel()
         } finally {
             _ring.value = null
@@ -158,12 +168,11 @@ class WakeUp(
     private fun historyOf(
         wakeUp: SavedWakeUp,
         ending: Ending,
-        endedAt: Long,
         challenge: ChallengeType?
     ) = HistoryEntry(
         firstRing = wakeUp.firstRing.toLocalDateTime(),
         ending = ending,
-        minutesToEnd = ((endedAt - wakeUp.firstRing.toInstant().toEpochMilli()) / 60_000).toInt().coerceAtLeast(0),
+        minutesToEnd = ((wakeUp.ringEndsAt - wakeUp.firstRing.toInstant().toEpochMilli()) / 60_000).toInt().coerceAtLeast(0),
         snoozesUsed = wakeUp.snoozesUsed,
         chargesUsed = (wakeUp.snoozesUsed - DEFAULT_SNOOZES).coerceAtLeast(0),
         label = wakeUp.alarm.label,
@@ -183,7 +192,10 @@ class WakeUp(
     }
 }
 
-private fun SavedWakeUp.withRingEnding(endsAt: Long) = copy(
-    ringEndsAt = endsAt,
-    nextRingAt = if (snoozesUsed < DEFAULT_SNOOZES) endsAt + SNOOZE_MS else null
+private fun Ring.saved(ringEndsAt: Long, nextRingAt: Long?) = SavedWakeUp(
+    alarm = alarm,
+    firstRing = firstRing,
+    snoozesUsed = snoozesUsed,
+    ringEndsAt = ringEndsAt,
+    nextRingAt = nextRingAt
 )

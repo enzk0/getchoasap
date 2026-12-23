@@ -34,13 +34,11 @@ private val keys = listOf(
 @Composable
 fun MathPanel(progress: MathProgress, onAnswer: (Int) -> Unit, modifier: Modifier = Modifier) {
     var typed by rememberSaveable { mutableStateOf("") }
-    var wrong by rememberSaveable { mutableStateOf(false) }
 
     fun press(key: String) {
         when (key) {
             DELETE -> typed = typed.dropLast(1)
             OK -> typed.toIntOrNull()?.let { number ->
-                wrong = number != progress.question.answer
                 typed = ""
                 onAnswer(number)
             }
@@ -58,7 +56,7 @@ fun MathPanel(progress: MathProgress, onAnswer: (Int) -> Unit, modifier: Modifie
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            if (wrong) "Not right. Try this one." else "${progress.correct} of ${MathChallenge.NEEDED} correct",
+            if (progress.lastWasWrong) "Not right. Try this one." else "${progress.correct} of ${MathChallenge.NEEDED} correct",
             style = MaterialTheme.typography.bodyMedium
         )
         Text("${progress.question.text} = ${typed.ifEmpty { "?" }}", style = MaterialTheme.typography.headlineLarge)

@@ -8,7 +8,7 @@ import kotlin.random.Random
 
 data class Question(val text: String, val answer: Int)
 
-data class MathProgress(val question: Question, val correct: Int = 0)
+data class MathProgress(val question: Question, val correct: Int = 0, val lastWasWrong: Boolean = false)
 
 class MathChallenge(private val random: Random = Random.Default) {
     private val _progress = MutableStateFlow(MathProgress(nextQuestion(random)))
@@ -16,9 +16,11 @@ class MathChallenge(private val random: Random = Random.Default) {
 
     fun answer(number: Int): ChallengeState.Measuring {
         _progress.update { current ->
+            val right = number == current.question.answer
             MathProgress(
                 question = differentQuestion(current.question),
-                correct = if (number == current.question.answer) current.correct + 1 else current.correct
+                correct = if (right) current.correct + 1 else current.correct,
+                lastWasWrong = !right
             )
         }
         return ChallengeState.Measuring((_progress.value.correct / NEEDED.toFloat()).coerceAtMost(1f))

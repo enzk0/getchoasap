@@ -2,7 +2,8 @@ package com.example.getchoasap.ringing
 
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeType
-import com.example.getchoasap.data.SavedWakeUp
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,14 +11,14 @@ import org.junit.Test
 import java.time.ZonedDateTime
 
 class RingTest {
-    private val wakeUp = SavedWakeUp(
+    private val ring = Ring(
         alarm = Alarm(id = 1, hour = 7),
         firstRing = ZonedDateTime.parse("2026-12-24T07:00Z"),
         snoozesUsed = 0,
-        ringEndsAt = 0,
-        nextRingAt = null
+        snoozesLeft = 2,
+        firstChallenge = ChallengeType.MOTION,
+        startedMs = 100_000
     )
-    private val ring = Ring(wakeUp, snoozesLeft = 2, firstChallenge = ChallengeType.MOTION, startedMs = 100_000)
 
     @Test
     fun lookingAtTheScreenDoesNotStartTheWait() {
@@ -61,7 +62,7 @@ class RingTest {
     @Test
     fun switchingGoesToTheOtherChallengeAndKeepsTheWait() {
         ring.startChallenge(100_000)
-        ring.challengeUnavailable = true
+        ring.report(ChallengeState.Unavailable(UnavailableReason.CAMERA_FAILED))
         ring.switchChallenge()
         assertEquals(ChallengeType.MATH, ring.challenge.value)
         assertFalse(ring.challengeUnavailable)

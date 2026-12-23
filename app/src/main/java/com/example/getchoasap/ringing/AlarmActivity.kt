@@ -79,7 +79,7 @@ class AlarmActivity : ComponentActivity() {
             challenge = { modifier ->
                 when (type) {
                     ChallengeType.MOTION -> MotionPanel(
-                        onState = { state -> change { report(ring, state) } },
+                        onState = { state -> change { report(ring, ChallengeType.MOTION, state) } },
                         modifier = modifier
                     )
                     ChallengeType.MATH -> {
@@ -89,7 +89,7 @@ class AlarmActivity : ComponentActivity() {
                             progress = progress,
                             onAnswer = { number ->
                                 val state = math.answer(number)
-                                change { report(ring, state) }
+                                change { report(ring, ChallengeType.MATH, state) }
                             },
                             modifier = modifier
                         )

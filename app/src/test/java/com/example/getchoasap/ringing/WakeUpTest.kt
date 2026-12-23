@@ -62,14 +62,14 @@ class WakeUpTest {
     @Test
     fun aFinishedChallengeEndsIt() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(1f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Measuring(1f))
         assertNull(wakeUp.ring.value?.alarm)
     }
 
     @Test
     fun anUnfinishedChallengeKeepsItGoing() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(0.99f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Measuring(0.99f))
         assertEquals(seven, wakeUp.ring.value?.alarm)
     }
 
@@ -89,7 +89,7 @@ class WakeUpTest {
         val oldRing = wakeUp.ring.value!!
         wakeUp.stop(wakeUp.ring.value!!)
         wakeUp.start(eight)
-        wakeUp.report(oldRing, ChallengeState.Measuring(1f))
+        wakeUp.report(oldRing, oldRing.challenge.value, ChallengeState.Measuring(1f))
         assertEquals(eight, wakeUp.ring.value?.alarm)
     }
 
@@ -114,7 +114,7 @@ class WakeUpTest {
     fun aFinishedChallengeIsSavedAsPassed() = runTest {
         wakeUp.start(seven.copy(label = "Gym"))
         now = now.plusMinutes(4).plusSeconds(50)
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(1f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Measuring(1f))
         val expected = HistoryEntry(
             firstRing = LocalDateTime.of(2026, 12, 24, 7, 0),
             ending = Ending.PASSED,
@@ -128,7 +128,7 @@ class WakeUpTest {
     @Test
     fun stopIsSavedAsWaited() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(0.5f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Measuring(0.5f))
         wakeUp.stop(wakeUp.ring.value!!)
         assertEquals(listOf(Ending.WAITED), history.map { it.ending })
     }
@@ -136,7 +136,7 @@ class WakeUpTest {
     @Test
     fun stopWithoutAWorkingChallengeIsSavedAsUnavailable() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Unavailable(UnavailableReason.NO_PERMISSION))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Unavailable(UnavailableReason.NO_PERMISSION))
         wakeUp.stop(wakeUp.ring.value!!)
         assertEquals(listOf(Ending.UNAVAILABLE), history.map { it.ending })
     }
@@ -160,8 +160,8 @@ class WakeUpTest {
     @Test
     fun aChallengeThatWorksAgainCountsAsWaited() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Unavailable(UnavailableReason.DETECTION_FAILING))
-        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(0f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Unavailable(UnavailableReason.DETECTION_FAILING))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeType.MOTION, ChallengeState.Measuring(0f))
         wakeUp.stop(wakeUp.ring.value!!)
         assertEquals(listOf(Ending.WAITED), history.map { it.ending })
     }
@@ -171,8 +171,8 @@ class WakeUpTest {
         wakeUp.start(seven)
         wakeUp.start(Alarm(id = 2, hour = 7, minute = 1))
         val ring = wakeUp.ring.value!!
-        wakeUp.report(ring, ChallengeState.Measuring(1f))
-        wakeUp.report(ring, ChallengeState.Measuring(1f))
+        wakeUp.report(ring, ring.challenge.value, ChallengeState.Measuring(1f))
+        wakeUp.report(ring, ring.challenge.value, ChallengeState.Measuring(1f))
         wakeUp.stop(ring)
         assertEquals(1, history.size)
     }
@@ -217,7 +217,7 @@ class WakeUpTest {
         wakeUp.ringAgain()
         val ring = wakeUp.ring.value!!
         assertEquals(seven, ring.alarm)
-        assertEquals(1, ring.wakeUp.snoozesUsed)
+        assertEquals(1, ring.snoozesUsed)
         assertEquals(false, ring.challengeStarted.value)
         assertEquals(minutesFromStart(20), nextRing.bookedAt)
     }
@@ -229,7 +229,7 @@ class WakeUpTest {
             pass(10)
             wakeUp.ringAgain()
         }
-        assertEquals(2, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(2, wakeUp.ring.value!!.snoozesUsed)
         assertNull(nextRing.bookedAt)
     }
 
@@ -254,7 +254,7 @@ class WakeUpTest {
         wakeUp.start(seven)
         pass(3)
         wakeUp.ringAgain()
-        assertEquals(0, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(0, wakeUp.ring.value!!.snoozesUsed)
     }
 
     @Test
@@ -306,7 +306,7 @@ class WakeUpTest {
         pass(2)
         wakeUp.start(Alarm(id = 2, hour = 7, minute = 7))
         assertEquals(seven, wakeUp.ring.value!!.alarm)
-        assertEquals(1, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(1, wakeUp.ring.value!!.snoozesUsed)
     }
 
     @Test
@@ -338,7 +338,7 @@ class WakeUpTest {
         }
         wakeUp.restore()
         assertEquals(emptyList<Alarm>(), missed)
-        assertEquals(2, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(2, wakeUp.ring.value!!.snoozesUsed)
     }
 
     @Test
@@ -360,7 +360,7 @@ class WakeUpTest {
         restarted.start(eight)
         assertEquals(listOf(seven), missed)
         assertEquals(eight, restarted.ring.value!!.alarm)
-        assertEquals(0, restarted.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(0, restarted.ring.value!!.snoozesUsed)
     }
 
     @Test
@@ -385,7 +385,7 @@ class WakeUpTest {
         }
         assertEquals(0, wakeUp.ring.value!!.snoozesLeft)
         wakeUp.snooze(wakeUp.ring.value!!)
-        assertEquals(2, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(2, wakeUp.ring.value!!.snoozesUsed)
     }
 
     @Test
@@ -394,7 +394,7 @@ class WakeUpTest {
         wakeUp.snooze(wakeUp.ring.value!!)
         pass(2)
         wakeUp.ringNow()
-        assertEquals(1, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(1, wakeUp.ring.value!!.snoozesUsed)
         assertNull(notices.quietUntil)
     }
 
@@ -404,7 +404,7 @@ class WakeUpTest {
         assertNull(wakeUp.ring.value)
         wakeUp.start(seven)
         wakeUp.ringNow()
-        assertEquals(0, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertEquals(0, wakeUp.ring.value!!.snoozesUsed)
     }
 
     @Test
@@ -477,7 +477,7 @@ class WakeUpTest {
         wakeUp.start(seven.copy(challenge = ChallengeChoice.MATH))
         val ring = wakeUp.ring.value!!
         assertEquals(ChallengeType.MATH, ring.challenge.value)
-        wakeUp.report(ring, ChallengeState.Measuring(1f))
+        wakeUp.report(ring, ring.challenge.value, ChallengeState.Measuring(1f))
         assertEquals(ChallengeType.MATH, history.single().challenge)
     }
 
@@ -498,6 +498,36 @@ class WakeUpTest {
         pass(60)
         newProcess().restore()
         assertNull(history.single().challenge)
+    }
+
+    @Test
+    fun aClockSetBackDuringARingKeepsTheQuietShort() = runTest {
+        wakeUp.start(seven)
+        pass(5)
+        now = now.minusHours(1)
+        wakeUp.giveUp(wakeUp.ring.value!!)
+        assertEquals(minutesFromStart(-50), nextRing.bookedAt)
+    }
+
+    @Test
+    fun aClockSetBackDuringTheQuietBringsTheNextRingForward() = runTest {
+        wakeUp.start(seven)
+        wakeUp.snooze(wakeUp.ring.value!!)
+        now = now.minusHours(1)
+        wakeUp.restore()
+        assertEquals(minutesFromStart(-50), nextRing.bookedAt)
+    }
+
+    @Test
+    fun aLateReportFromTheOtherChallengeIsIgnored() = runTest {
+        wakeUp.start(seven)
+        val ring = wakeUp.ring.value!!
+        ring.switchChallenge()
+        wakeUp.report(ring, ChallengeType.MOTION, ChallengeState.Measuring(1f))
+        assertEquals(ring, wakeUp.ring.value)
+        wakeUp.report(ring, ChallengeType.MOTION, ChallengeState.Unavailable(UnavailableReason.DETECTION_FAILING))
+        wakeUp.stop(ring)
+        assertEquals(Ending.WAITED, history.single().ending)
     }
 }
 

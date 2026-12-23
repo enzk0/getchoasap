@@ -31,6 +31,7 @@ class MathChallengeTest {
         val second = challenge.progress.value.question
         assertEquals(1 / 3f, challenge.answer(rightAnswer + 1).progress, 0.001f)
         assertNotEquals(second, challenge.progress.value.question)
+        assertTrue(challenge.progress.value.lastWasWrong)
         assertEquals(1, challenge.progress.value.correct)
     }
 
