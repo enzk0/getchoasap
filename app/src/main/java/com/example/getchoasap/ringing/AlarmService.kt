@@ -1,5 +1,6 @@
 package com.example.getchoasap.ringing
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -26,34 +27,9 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) {
-            wakeUp.stop()
-            stopSelf(startId)
-            return START_NOT_STICKY
-        }
-
-        val channel = NotificationChannel(CHANNEL_ID, "Alarms", NotificationManager.IMPORTANCE_HIGH)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
-
-        val stop = intent(this).setAction(ACTION_STOP)
-        val stopPending = PendingIntent.getService(this@AlarmService, 0, stop, PendingIntent.FLAG_IMMUTABLE)
-
-        val openScreen = AlarmActivity.intent(this)
-        val openScreenPending = PendingIntent.getActivity(this@AlarmService, 1, openScreen, PendingIntent.FLAG_IMMUTABLE)
-
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Alarm")
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .addAction(0, "Stop", stopPending)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setContentIntent(openScreenPending)
-            .setFullScreenIntent(openScreenPending, true)
-            .build()
-        startForeground(NOTIFICATION_ID, notification)
-
-        sound.start()
+        startForeground(NOTIFICATION_ID, notification(quiet = intent?.action == ACTION_SHOW_AGAIN))
+        if (wakeUp.ring.value != null) sound.start()
         stopWhenWakeUpEnds(startId)
-
         return START_NOT_STICKY
     }
 
@@ -62,6 +38,28 @@ class AlarmService : Service() {
         if (waitForEnd?.isActive == true) wakeUp.stop()
         scope.cancel()
         super.onDestroy()
+    }
+
+    private fun notification(quiet: Boolean): Notification {
+        val channel = NotificationChannel(CHANNEL_ID, "Alarms", NotificationManager.IMPORTANCE_HIGH)
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+
+        val showAgain = PendingIntent.getService(
+            this, 0, intent(this).setAction(ACTION_SHOW_AGAIN), PendingIntent.FLAG_IMMUTABLE
+        )
+        val openScreen = PendingIntent.getActivity(
+            this, 1, AlarmActivity.intent(this), PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle("Alarm")
+            .setContentText("Tap to open the challenge")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setContentIntent(openScreen)
+            .setFullScreenIntent(openScreen, true)
+            .setDeleteIntent(showAgain)
+            .setSilent(quiet)
+            .build()
     }
 
     private fun stopWhenWakeUpEnds(startId: Int) {
@@ -73,7 +71,7 @@ class AlarmService : Service() {
     }
 
     companion object {
-        private const val ACTION_STOP = "STOP"
+        private const val ACTION_SHOW_AGAIN = "SHOW_AGAIN"
         private const val CHANNEL_ID = "alarm"
         private const val NOTIFICATION_ID = 1
 
