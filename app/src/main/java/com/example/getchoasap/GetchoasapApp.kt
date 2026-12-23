@@ -12,7 +12,7 @@ class GetchoasapApp : Application() {
     val wakeUp = WakeUp()
     val alarmRepository by lazy {
         val database = Room.databaseBuilder(this, AlarmDatabase::class.java, "alarms.db")
-            .fallbackToDestructiveMigration(true)
+            .fallbackToDestructiveMigrationFrom(true, 1)
             .build()
         AlarmRepository(database.alarmDao(), AndroidAlarmClock(this))
     }
