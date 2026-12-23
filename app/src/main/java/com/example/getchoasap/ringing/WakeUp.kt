@@ -8,7 +8,7 @@ import com.example.getchoasap.data.SavedWakeUp
 import com.example.getchoasap.data.Streak
 import com.example.getchoasap.data.WakeUpDao
 import com.example.getchoasap.data.streakOf
-import com.example.getchoasap.motion.MotionState
+import com.example.getchoasap.challenge.ChallengeState
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,9 +51,9 @@ class WakeUp(
         }
     }
 
-    suspend fun report(ring: Ring, state: MotionState) {
-        ring.challengeUnavailable = state is MotionState.Unavailable
-        if (state is MotionState.Measuring && state.progress >= 1f) end(ring, Ending.PASSED)
+    suspend fun report(ring: Ring, state: ChallengeState) {
+        ring.challengeUnavailable = state is ChallengeState.Unavailable
+        if (state is ChallengeState.Measuring && state.progress >= 1f) end(ring, Ending.PASSED)
     }
 
     suspend fun stop(ring: Ring) {

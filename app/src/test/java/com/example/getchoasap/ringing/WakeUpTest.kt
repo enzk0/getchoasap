@@ -4,8 +4,8 @@ import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.TestWakeUpDao
-import com.example.getchoasap.motion.MotionState
-import com.example.getchoasap.motion.UnavailableReason
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -58,14 +58,14 @@ class WakeUpTest {
     @Test
     fun aFinishedChallengeEndsIt() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(1f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(1f))
         assertNull(wakeUp.ring.value?.alarm)
     }
 
     @Test
     fun anUnfinishedChallengeKeepsItGoing() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(0.99f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(0.99f))
         assertEquals(seven, wakeUp.ring.value?.alarm)
     }
 
@@ -85,7 +85,7 @@ class WakeUpTest {
         val oldRing = wakeUp.ring.value!!
         wakeUp.stop(wakeUp.ring.value!!)
         wakeUp.start(eight)
-        wakeUp.report(oldRing, MotionState.Measuring(1f))
+        wakeUp.report(oldRing, ChallengeState.Measuring(1f))
         assertEquals(eight, wakeUp.ring.value?.alarm)
     }
 
@@ -110,7 +110,7 @@ class WakeUpTest {
     fun aFinishedChallengeIsSavedAsPassed() = runTest {
         wakeUp.start(seven.copy(label = "Gym"))
         now = now.plusMinutes(4).plusSeconds(50)
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(1f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(1f))
         val expected = HistoryEntry(
             firstRing = LocalDateTime.of(2026, 12, 24, 7, 0),
             ending = Ending.PASSED,
@@ -123,7 +123,7 @@ class WakeUpTest {
     @Test
     fun stopIsSavedAsWaited() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(0.5f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(0.5f))
         wakeUp.stop(wakeUp.ring.value!!)
         assertEquals(listOf(Ending.WAITED), history.map { it.ending })
     }
@@ -131,7 +131,7 @@ class WakeUpTest {
     @Test
     fun stopWithoutAWorkingChallengeIsSavedAsUnavailable() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Unavailable(UnavailableReason.NO_PERMISSION))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Unavailable(UnavailableReason.NO_PERMISSION))
         wakeUp.stop(wakeUp.ring.value!!)
         assertEquals(listOf(Ending.UNAVAILABLE), history.map { it.ending })
     }
@@ -155,8 +155,8 @@ class WakeUpTest {
     @Test
     fun aChallengeThatWorksAgainCountsAsWaited() = runTest {
         wakeUp.start(seven)
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Unavailable(UnavailableReason.DETECTION_FAILING))
-        wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(0f))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Unavailable(UnavailableReason.DETECTION_FAILING))
+        wakeUp.report(wakeUp.ring.value!!, ChallengeState.Measuring(0f))
         wakeUp.stop(wakeUp.ring.value!!)
         assertEquals(listOf(Ending.WAITED), history.map { it.ending })
     }
@@ -166,8 +166,8 @@ class WakeUpTest {
         wakeUp.start(seven)
         wakeUp.start(Alarm(id = 2, hour = 7, minute = 1))
         val ring = wakeUp.ring.value!!
-        wakeUp.report(ring, MotionState.Measuring(1f))
-        wakeUp.report(ring, MotionState.Measuring(1f))
+        wakeUp.report(ring, ChallengeState.Measuring(1f))
+        wakeUp.report(ring, ChallengeState.Measuring(1f))
         wakeUp.stop(ring)
         assertEquals(1, history.size)
     }

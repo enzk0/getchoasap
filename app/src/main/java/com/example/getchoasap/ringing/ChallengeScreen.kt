@@ -19,14 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.getchoasap.motion.MotionState
-import com.example.getchoasap.motion.UnavailableReason
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import com.example.getchoasap.theme.GetchoasapTheme
 
 @Composable
 fun ChallengeScreen(
     started: Boolean,
-    motion: MotionState,
+    motion: ChallengeState,
     secondsUntilStop: Int,
     onStartChallenge: () -> Unit,
     onStop: () -> Unit,
@@ -64,13 +64,13 @@ fun ChallengeScreen(
 }
 
 @Composable
-private fun MotionStatus(motion: MotionState) {
+private fun MotionStatus(motion: ChallengeState) {
     when (motion) {
-        is MotionState.Measuring -> LinearProgressIndicator(
+        is ChallengeState.Measuring -> LinearProgressIndicator(
             progress = { motion.progress },
             modifier = Modifier.fillMaxWidth()
         )
-        is MotionState.Unavailable -> Text(messageFor(motion.reason))
+        is ChallengeState.Unavailable -> Text(messageFor(motion.reason))
     }
 }
 
@@ -88,7 +88,7 @@ private fun messageFor(reason: UnavailableReason): String {
 @Composable
 private fun BeforeStartPreview() {
     GetchoasapTheme {
-        ChallengeScreen(false, MotionState.Measuring(0f), 30, {}, {}, {})
+        ChallengeScreen(false, ChallengeState.Measuring(0f), 30, {}, {}, {})
     }
 }
 
@@ -96,6 +96,6 @@ private fun BeforeStartPreview() {
 @Composable
 private fun DuringChallengePreview() {
     GetchoasapTheme {
-        ChallengeScreen(true, MotionState.Measuring(0.4f), 18, {}, {}, {})
+        ChallengeScreen(true, ChallengeState.Measuring(0.4f), 18, {}, {}, {})
     }
 }

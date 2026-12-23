@@ -1,5 +1,7 @@
 package com.example.getchoasap.motion
 
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Log
@@ -23,10 +25,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.awaitCancellation
 import java.util.concurrent.Executors
 
 @Composable
-fun MotionCheck(modifier: Modifier = Modifier, onState: (MotionState) -> Unit) {
+fun MotionCheck(modifier: Modifier = Modifier, onState: (ChallengeState) -> Unit) {
     val context = LocalContext.current
     val hasPermission = remember {
         ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -35,13 +38,13 @@ fun MotionCheck(modifier: Modifier = Modifier, onState: (MotionState) -> Unit) {
         CameraMotionCheck(modifier, onState)
     } else {
         LaunchedEffect(Unit) {
-            onState(MotionState.Unavailable(UnavailableReason.NO_PERMISSION))
+            onState(ChallengeState.Unavailable(UnavailableReason.NO_PERMISSION))
         }
     }
 }
 
 @Composable
-private fun CameraMotionCheck(modifier: Modifier, onState: (MotionState) -> Unit) {
+private fun CameraMotionCheck(modifier: Modifier, onState: (ChallengeState) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
@@ -70,15 +73,20 @@ private fun CameraMotionCheck(modifier: Modifier, onState: (MotionState) -> Unit
             preview.setSurfaceProvider { request -> surfaceRequest = request }
             val camera = CameraSelector.DEFAULT_FRONT_CAMERA
             if (cameraProvider.hasCamera(camera)) {
-                cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+                try {
+                    cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+                    awaitCancellation()
+                } finally {
+                    cameraProvider.unbind(preview, analysis)
+                }
             } else {
-                currentOnState(MotionState.Unavailable(UnavailableReason.NO_FRONT_CAMERA))
+                currentOnState(ChallengeState.Unavailable(UnavailableReason.NO_FRONT_CAMERA))
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e("Camera", "the camera can't start", e)
-            currentOnState(MotionState.Unavailable(UnavailableReason.CAMERA_FAILED))
+            currentOnState(ChallengeState.Unavailable(UnavailableReason.CAMERA_FAILED))
         }
     }
 

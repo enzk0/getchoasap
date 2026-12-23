@@ -1,5 +1,7 @@
 package com.example.getchoasap.motion
 
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
@@ -13,7 +15,7 @@ import com.google.mlkit.vision.pose.PoseLandmark
 import com.google.mlkit.vision.pose.defaults.PoseDetectorOptions
 import kotlin.math.max
 
-class PoseAnalyzer(private val onState: (MotionState) -> Unit) : ImageAnalysis.Analyzer {
+class PoseAnalyzer(private val onState: (ChallengeState) -> Unit) : ImageAnalysis.Analyzer {
     private val detector = PoseDetection.getClient(
         PoseDetectorOptions.Builder()
             .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
@@ -51,7 +53,7 @@ class PoseAnalyzer(private val onState: (MotionState) -> Unit) : ImageAnalysis.A
     private fun onFailure(error: Exception) {
         Log.e("Pose", "detection failed", error)
         if (failureWatch.failed(SystemClock.elapsedRealtime())) {
-            onState(MotionState.Unavailable(UnavailableReason.DETECTION_FAILING))
+            onState(ChallengeState.Unavailable(UnavailableReason.DETECTION_FAILING))
         }
     }
 
@@ -66,7 +68,7 @@ class PoseAnalyzer(private val onState: (MotionState) -> Unit) : ImageAnalysis.A
         }.toMap()
         val progress = motionDetector.update(points, SystemClock.elapsedRealtime())
         failureWatch.succeeded()
-        onState(MotionState.Measuring(progress))
+        onState(ChallengeState.Measuring(progress))
 
         val now = SystemClock.elapsedRealtime()
         if (now - lastLogTime < 500) return

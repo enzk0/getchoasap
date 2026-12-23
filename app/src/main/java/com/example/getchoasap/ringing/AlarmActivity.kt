@@ -23,7 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.motion.MotionCheck
-import com.example.getchoasap.motion.MotionState
+import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -69,7 +69,7 @@ class AlarmActivity : ComponentActivity() {
     @Composable
     private fun Challenge(ring: Ring) {
         val started by ring.challengeStarted.collectAsState()
-        var motion by remember { mutableStateOf<MotionState>(MotionState.Measuring(0f)) }
+        var motion by remember { mutableStateOf<ChallengeState>(ChallengeState.Measuring(0f)) }
         ChallengeScreen(
             started = started,
             motion = motion,
