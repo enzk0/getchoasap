@@ -11,13 +11,17 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.getchoasap.GetchoasapApp
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.AlarmRepository
+import com.example.getchoasap.data.Streak
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class AlarmViewModel(private val repository: AlarmRepository) : ViewModel() {
+class AlarmViewModel(private val repository: AlarmRepository, streak: Flow<Streak>) : ViewModel() {
     val alarms = repository.alarms
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val streak = streak
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Streak())
 
     var draft by mutableStateOf<Alarm?>(null)
         private set
@@ -53,7 +57,8 @@ class AlarmViewModel(private val repository: AlarmRepository) : ViewModel() {
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                AlarmViewModel((this[APPLICATION_KEY] as GetchoasapApp).alarmRepository)
+                val app = this[APPLICATION_KEY] as GetchoasapApp
+                AlarmViewModel(app.alarmRepository, app.wakeUp.streak)
             }
         }
     }

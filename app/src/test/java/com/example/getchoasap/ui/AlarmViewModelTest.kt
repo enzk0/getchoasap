@@ -2,11 +2,13 @@ package com.example.getchoasap.ui
 
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.AlarmRepository
+import com.example.getchoasap.data.Streak
 import com.example.getchoasap.data.TestAlarmClock
 import com.example.getchoasap.data.TestAlarmDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -26,7 +28,7 @@ class AlarmViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = AlarmViewModel(AlarmRepository(dao, alarmClock))
+        viewModel = AlarmViewModel(AlarmRepository(dao, alarmClock), flowOf(Streak()))
     }
 
     @After

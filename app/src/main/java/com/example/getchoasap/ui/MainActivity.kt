@@ -43,6 +43,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.getchoasap.R
 import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.data.Streak
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.theme.GetchoasapTheme
@@ -70,8 +71,10 @@ class MainActivity : ComponentActivity() {
                 AskForPermissions()
                 val viewModel: AlarmViewModel = viewModel(factory = AlarmViewModel.Factory)
                 val alarms by viewModel.alarms.collectAsState()
+                val streak by viewModel.streak.collectAsState()
                 AlarmScreen(
                     alarms = alarms,
+                    streak = streak,
                     draft = viewModel.draft,
                     onEdit = viewModel::edit,
                     onClose = viewModel::closeEditor,
@@ -129,6 +132,7 @@ private fun AlarmDetails(label: String?, repeatText: String) {
 @Composable
 fun AlarmList(
     alarms: List<Alarm>,
+    streak: Streak,
     modifier: Modifier = Modifier,
     onSave: (Alarm) -> Unit,
     onClick: (Alarm) -> Unit
@@ -141,6 +145,16 @@ fun AlarmList(
         item {
             CurrentTimeClock(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp))
         }
+        streakTextOf(streak)?.let { text ->
+            item {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+        }
         items(alarms, key = { it.id }) { alarm ->
             AlarmRow(alarm, onSave, onClick)
         }
@@ -151,6 +165,7 @@ fun AlarmList(
 @Composable
 fun AlarmScreen(
     alarms: List<Alarm>,
+    streak: Streak,
     draft: Alarm?,
     onEdit: (Alarm) -> Unit,
     onClose: () -> Unit,
@@ -187,6 +202,7 @@ fun AlarmScreen(
     ) { innerPadding ->
         AlarmList(
             alarms = alarms,
+            streak = streak,
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             onSave = onSave,
             onClick = onEdit
@@ -203,6 +219,7 @@ fun AlarmScreenPreview() {
                 Alarm(id = 1, hour = 6, minute = 30, label = "Gym", days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
                 Alarm(id = 2, hour = 13, minute = 5, enabled = false)
             ),
+            streak = Streak(days = 4, charges = 1),
             draft = null,
             onEdit = {},
             onClose = {},
