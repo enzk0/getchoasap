@@ -40,6 +40,10 @@ class AlarmActivity : ComponentActivity() {
         )
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycleScope.launch {
+            if (savedInstanceState == null && intent.action == ACTION_RING_NOW) {
+                wakeUp.ringNow()
+                if (wakeUp.ring.value != null) AlarmService.start(this@AlarmActivity)
+            }
             wakeUp.ring.first { ring -> ring == null }
             finish()
         }
@@ -85,9 +89,13 @@ class AlarmActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val ACTION_RING_NOW = "RING_NOW"
+
         fun intent(context: Context): Intent =
             Intent(context, AlarmActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+
+        fun ringNowIntent(context: Context): Intent = intent(context).setAction(ACTION_RING_NOW)
     }
 }
 

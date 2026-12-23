@@ -33,8 +33,9 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, notification(quiet = intent?.action == ACTION_SHOW_AGAIN))
+        startForeground(NOTIFICATION_ID, notification(quiet = intent?.action != null))
         val ring = wakeUp.ring.value
+        if (ring != null && intent?.action == ACTION_SNOOZE) scope.launch { wakeUp.snooze(ring) }
         if (ring != null && soundJob == null) soundJob = scope.launch { playSound(rising = ring.isFirst) }
         if (giveUpJob == null) giveUpJob = scope.launch { giveUpInTime() }
         stopWhenWakeUpEnds(startId)
@@ -78,6 +79,9 @@ class AlarmService : Service() {
         val showAgain = PendingIntent.getService(
             this, 0, intent(this).setAction(ACTION_SHOW_AGAIN), PendingIntent.FLAG_IMMUTABLE
         )
+        val snooze = PendingIntent.getService(
+            this, 0, intent(this).setAction(ACTION_SNOOZE), PendingIntent.FLAG_IMMUTABLE
+        )
         val openScreen = PendingIntent.getActivity(
             this, 1, AlarmActivity.intent(this), PendingIntent.FLAG_IMMUTABLE
         )
@@ -90,6 +94,7 @@ class AlarmService : Service() {
             .setFullScreenIntent(openScreen, true)
             .setDeleteIntent(showAgain)
             .setSilent(quiet)
+            .apply { if ((wakeUp.ring.value?.snoozesLeft ?: 0) > 0) addAction(0, "Snooze", snooze) }
             .build()
     }
 
@@ -103,6 +108,7 @@ class AlarmService : Service() {
 
     companion object {
         private const val ACTION_SHOW_AGAIN = "SHOW_AGAIN"
+        private const val ACTION_SNOOZE = "SNOOZE"
         private const val CHANNEL_ID = "ringing"
         private const val OLD_CHANNEL_ID = "alarm"
         private const val NOTIFICATION_ID = 1

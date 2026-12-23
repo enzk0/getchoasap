@@ -20,14 +20,15 @@ class WakeUpTest {
     private val dao = TestWakeUpDao()
     private val history get() = dao.history
     private val nextRing = TestNextRingClock()
-    private val missed = mutableListOf<Alarm>()
+    private val notices = TestNotices()
+    private val missed get() = notices.missed
     private var elapsed = 100_000L
     private val wakeUp = newProcess()
 
     private fun newProcess() = WakeUp(
         dao = dao,
         nextRing = nextRing,
-        onMissed = { alarm -> missed.add(alarm) },
+        notices = notices,
         now = { now },
         elapsedMs = { elapsed }
     )
@@ -355,6 +356,71 @@ class WakeUpTest {
         assertEquals(eight, restarted.ring.value!!.alarm)
         assertEquals(0, restarted.ring.value!!.wakeUp.snoozesUsed)
     }
+
+    @Test
+    fun snoozeIsQuietForFiveMinutes() = runTest {
+        wakeUp.start(seven)
+        pass(1)
+        wakeUp.snooze(wakeUp.ring.value!!)
+        assertNull(wakeUp.ring.value)
+        assertEquals(minutesFromStart(6), nextRing.bookedAt)
+        assertEquals(minutesFromStart(6), notices.quietUntil)
+        assertEquals(emptyList<HistoryEntry>(), history)
+    }
+
+    @Test
+    fun anAlarmHasTwoSnoozes() = runTest {
+        wakeUp.start(seven)
+        assertEquals(2, wakeUp.ring.value!!.snoozesLeft)
+        repeat(2) {
+            wakeUp.snooze(wakeUp.ring.value!!)
+            pass(5)
+            wakeUp.ringAgain()
+        }
+        assertEquals(0, wakeUp.ring.value!!.snoozesLeft)
+        wakeUp.snooze(wakeUp.ring.value!!)
+        assertEquals(2, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+    }
+
+    @Test
+    fun ringNowEndsTheQuietEarly() = runTest {
+        wakeUp.start(seven)
+        wakeUp.snooze(wakeUp.ring.value!!)
+        pass(2)
+        wakeUp.ringNow()
+        assertEquals(1, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertNull(notices.quietUntil)
+    }
+
+    @Test
+    fun ringNowDoesNothingWithoutAWakeUp() = runTest {
+        wakeUp.ringNow()
+        assertNull(wakeUp.ring.value)
+        wakeUp.start(seven)
+        wakeUp.ringNow()
+        assertEquals(0, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+    }
+
+    @Test
+    fun theQuietAfterGivingUpIsAnnouncedToo() = runTest {
+        wakeUp.start(seven)
+        pass(5)
+        wakeUp.giveUp(wakeUp.ring.value!!)
+        assertEquals(minutesFromStart(10), notices.quietUntil)
+        notices.clear()
+        newProcess().restore()
+        assertEquals(minutesFromStart(10), notices.quietUntil)
+    }
+
+    @Test
+    fun aMissedWakeUpIsNoLongerAnnounced() = runTest {
+        wakeUp.start(seven)
+        wakeUp.snooze(wakeUp.ring.value!!)
+        pass(60)
+        newProcess().restore()
+        assertNull(notices.quietUntil)
+        assertEquals(listOf(seven), missed)
+    }
 }
 
 class TestNextRingClock : NextRingClock {
@@ -366,5 +432,22 @@ class TestNextRingClock : NextRingClock {
 
     override fun cancel() {
         bookedAt = null
+    }
+}
+
+class TestNotices : WakeUpNotices {
+    val missed = mutableListOf<Alarm>()
+    var quietUntil: Long? = null
+
+    override fun quietUntil(nextRingAt: Long) {
+        quietUntil = nextRingAt
+    }
+
+    override fun clear() {
+        quietUntil = null
+    }
+
+    override fun missed(alarm: Alarm) {
+        missed.add(alarm)
     }
 }

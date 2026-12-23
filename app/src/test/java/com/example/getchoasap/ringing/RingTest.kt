@@ -16,7 +16,7 @@ class RingTest {
         ringEndsAt = 0,
         nextRingAt = null
     )
-    private val ring = Ring(wakeUp, startedMs = 100_000)
+    private val ring = Ring(wakeUp, snoozesLeft = 2, startedMs = 100_000)
 
     @Test
     fun lookingAtTheScreenDoesNotStartTheWait() {

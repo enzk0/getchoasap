@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 const val RING_LENGTH_MS = 5 * 60_000L
 
-class Ring(val wakeUp: SavedWakeUp, startedMs: Long) {
+class Ring(val wakeUp: SavedWakeUp, val snoozesLeft: Int, startedMs: Long) {
     val alarm: Alarm = wakeUp.alarm
     val isFirst: Boolean = wakeUp.snoozesUsed == 0
     private val wait = StopWait()

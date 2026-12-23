@@ -23,7 +23,7 @@ private const val EARLY_MS = 1_000L
 class WakeUp(
     private val dao: WakeUpDao,
     private val nextRing: NextRingClock,
-    private val onMissed: (Alarm) -> Unit,
+    private val notices: WakeUpNotices,
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() },
     private val elapsedMs: () -> Long = { SystemClock.elapsedRealtime() },
 ) {
@@ -54,19 +54,29 @@ class WakeUp(
         end(ring, if (ring.challengeUnavailable) Ending.UNAVAILABLE else Ending.WAITED)
     }
 
+    suspend fun snooze(ring: Ring) = changeIfCurrent(ring) {
+        if (ring.snoozesLeft > 0) {
+            beQuiet(ring.wakeUp.copy(ringEndsAt = nowMs(), nextRingAt = nowMs() + SNOOZE_MS))
+        }
+    }
+
+    suspend fun ringNow() = change {
+        if (ring.value == null) unfinished()?.let { saved -> continueRinging(saved) }
+    }
+
     suspend fun ringAgain() = change {
         val saved = dao.get()
         if (saved?.nextRingAt != null && nowMs() >= saved.nextRingAt - EARLY_MS) continueRinging(saved)
     }
 
     suspend fun giveUp(ring: Ring) = changeIfCurrent(ring) {
-        _ring.value = null
         val saved = dao.get()
-        if (saved != null && saved.nextRingAt == null) miss(saved)
+        if (saved?.nextRingAt != null) beQuiet(saved) else saved?.let { miss(it) }
+        _ring.value = null
     }
 
     suspend fun restore() = change {
-        if (ring.value == null) unfinished()?.let { saved -> saveAndBook(saved) }
+        if (ring.value == null) unfinished()?.let { saved -> beQuiet(saved) }
     }
 
     fun interrupt() {
@@ -94,12 +104,20 @@ class WakeUp(
             nextRingAt = null
         ).withRingEnding(nowMs() + RING_LENGTH_MS)
         saveAndBook(saved)
-        _ring.value = Ring(saved, elapsedMs())
+        notices.clear()
+        _ring.value = Ring(saved, snoozesLeft = DEFAULT_SNOOZES - saved.snoozesUsed, startedMs = elapsedMs())
+    }
+
+    private suspend fun beQuiet(saved: SavedWakeUp) {
+        saveAndBook(saved)
+        saved.nextRingAt?.let { notices.quietUntil(it) }
+        _ring.value = null
     }
 
     private suspend fun miss(saved: SavedWakeUp) {
+        notices.clear()
         dao.end(historyOf(saved, Ending.MISSED, saved.ringEndsAt))
-        onMissed(saved.alarm)
+        notices.missed(saved.alarm)
     }
 
     private suspend fun saveAndBook(wakeUp: SavedWakeUp) {
