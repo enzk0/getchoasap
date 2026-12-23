@@ -5,9 +5,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.ZonedDateTime
 
 class RingTest {
-    private val ring = Ring(Alarm(id = 1, hour = 7))
+    private val ring = Ring(Alarm(id = 1, hour = 7), ZonedDateTime.parse("2026-12-24T07:00Z"))
 
     @Test
     fun lookingAtTheScreenDoesNotStartTheWait() {

@@ -71,13 +71,13 @@ class AlarmActivity : ComponentActivity() {
             motion = motion,
             secondsUntilStop = secondsUntilStop(ring),
             onStartChallenge = { ring.startChallenge(SystemClock.elapsedRealtime()) },
-            onStop = { wakeUp.stop() },
+            onStop = { wakeUp.stop(ring) },
             motionCheck = { modifier ->
                 MotionCheck(
                     modifier = modifier,
                     onState = { state ->
                         motion = state
-                        if (state is MotionState.Measuring) wakeUp.progress(ring, state.progress)
+                        wakeUp.report(ring, state)
                     }
                 )
             }

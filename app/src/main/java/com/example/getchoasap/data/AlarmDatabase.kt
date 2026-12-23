@@ -16,6 +16,7 @@ import java.time.LocalDateTime
 @TypeConverters(Converters::class)
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
+    abstract fun historyDao(): HistoryDao
 }
 
 class Converters {
