@@ -3,8 +3,10 @@ package com.example.getchoasap.ringing
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
+import com.example.getchoasap.data.TestWakeUpDao
 import com.example.getchoasap.motion.MotionState
 import com.example.getchoasap.motion.UnavailableReason
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -15,46 +17,58 @@ import java.time.ZonedDateTime
 class WakeUpTest {
     private val seven = Alarm(id = 1, hour = 7)
     private var now = ZonedDateTime.parse("2026-12-24T07:00+01:00[Europe/Berlin]")
-    private val history = mutableListOf<HistoryEntry>()
-    private val wakeUp = WakeUp(now = { now }, onEnded = { entry -> history.add(entry) })
+    private val dao = TestWakeUpDao()
+    private val history get() = dao.history
+    private val nextRing = TestNextRingClock()
+    private val missed = mutableListOf<Alarm>()
+    private var elapsed = 100_000L
+    private val wakeUp = newProcess()
+
+    private fun newProcess() = WakeUp(
+        dao = dao,
+        nextRing = nextRing,
+        onMissed = { alarm -> missed.add(alarm) },
+        now = { now },
+        elapsedMs = { elapsed }
+    )
 
     @Test
-    fun itKnowsWhichAlarmRang() {
+    fun itKnowsWhichAlarmRang() = runTest {
         assertNull(wakeUp.ring.value?.alarm)
         wakeUp.start(seven)
         assertEquals(seven, wakeUp.ring.value?.alarm)
     }
 
     @Test
-    fun aSecondAlarmJoinsTheFirst() {
+    fun aSecondAlarmJoinsTheFirst() = runTest {
         wakeUp.start(seven)
         wakeUp.start(Alarm(id = 2, hour = 7, minute = 1))
         assertEquals(seven, wakeUp.ring.value?.alarm)
     }
 
     @Test
-    fun stopEndsIt() {
+    fun stopEndsIt() = runTest {
         wakeUp.start(seven)
         wakeUp.stop(wakeUp.ring.value!!)
         assertNull(wakeUp.ring.value?.alarm)
     }
 
     @Test
-    fun aFinishedChallengeEndsIt() {
+    fun aFinishedChallengeEndsIt() = runTest {
         wakeUp.start(seven)
         wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(1f))
         assertNull(wakeUp.ring.value?.alarm)
     }
 
     @Test
-    fun anUnfinishedChallengeKeepsItGoing() {
+    fun anUnfinishedChallengeKeepsItGoing() = runTest {
         wakeUp.start(seven)
         wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(0.99f))
         assertEquals(seven, wakeUp.ring.value?.alarm)
     }
 
     @Test
-    fun aNewOneCanStartAfterTheLastEnded() {
+    fun aNewOneCanStartAfterTheLastEnded() = runTest {
         val eight = Alarm(id = 2, hour = 8)
         wakeUp.start(seven)
         wakeUp.stop(wakeUp.ring.value!!)
@@ -63,7 +77,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun anOldRingCannotEndTheNextOne() {
+    fun anOldRingCannotEndTheNextOne() = runTest {
         val eight = Alarm(id = 2, hour = 8)
         wakeUp.start(seven)
         val oldRing = wakeUp.ring.value!!
@@ -74,24 +88,24 @@ class WakeUpTest {
     }
 
     @Test
-    fun aJoiningAlarmDoesNotResetTheWait() {
+    fun aJoiningAlarmDoesNotResetTheWait() = runTest {
         wakeUp.start(seven)
-        wakeUp.ring.value!!.startChallenge(100_000)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
         wakeUp.start(Alarm(id = 2, hour = 7, minute = 1))
         assertEquals(10_000L, wakeUp.ring.value!!.untilStop(120_000))
     }
 
     @Test
-    fun theNextRingStartsWithAFreshWait() {
+    fun theNextRingStartsWithAFreshWait() = runTest {
         wakeUp.start(seven)
-        wakeUp.ring.value!!.startChallenge(100_000)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
         wakeUp.stop(wakeUp.ring.value!!)
         wakeUp.start(seven)
         assertEquals(30_000L, wakeUp.ring.value!!.untilStop(200_000))
     }
 
     @Test
-    fun aFinishedChallengeIsSavedAsPassed() {
+    fun aFinishedChallengeIsSavedAsPassed() = runTest {
         wakeUp.start(seven.copy(label = "Gym"))
         now = now.plusMinutes(4).plusSeconds(50)
         wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(1f))
@@ -105,7 +119,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun stopIsSavedAsWaited() {
+    fun stopIsSavedAsWaited() = runTest {
         wakeUp.start(seven)
         wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(0.5f))
         wakeUp.stop(wakeUp.ring.value!!)
@@ -113,7 +127,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun stopWithoutAWorkingChallengeIsSavedAsUnavailable() {
+    fun stopWithoutAWorkingChallengeIsSavedAsUnavailable() = runTest {
         wakeUp.start(seven)
         wakeUp.report(wakeUp.ring.value!!, MotionState.Unavailable(UnavailableReason.NO_PERMISSION))
         wakeUp.stop(wakeUp.ring.value!!)
@@ -121,7 +135,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun aClockSetBackDoesNotGiveNegativeMinutes() {
+    fun aClockSetBackDoesNotGiveNegativeMinutes() = runTest {
         wakeUp.start(seven)
         now = now.minusHours(1)
         wakeUp.stop(wakeUp.ring.value!!)
@@ -129,7 +143,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun aTimeZoneChangeDoesNotChangeTheMinutes() {
+    fun aTimeZoneChangeDoesNotChangeTheMinutes() = runTest {
         wakeUp.start(seven)
         now = now.plusMinutes(3).withZoneSameInstant(ZoneId.of("Asia/Manila"))
         wakeUp.stop(wakeUp.ring.value!!)
@@ -137,7 +151,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun aChallengeThatWorksAgainCountsAsWaited() {
+    fun aChallengeThatWorksAgainCountsAsWaited() = runTest {
         wakeUp.start(seven)
         wakeUp.report(wakeUp.ring.value!!, MotionState.Unavailable(UnavailableReason.DETECTION_FAILING))
         wakeUp.report(wakeUp.ring.value!!, MotionState.Measuring(0f))
@@ -146,7 +160,7 @@ class WakeUpTest {
     }
 
     @Test
-    fun oneRingIsSavedOnce() {
+    fun oneRingIsSavedOnce() = runTest {
         wakeUp.start(seven)
         wakeUp.start(Alarm(id = 2, hour = 7, minute = 1))
         val ring = wakeUp.ring.value!!
@@ -157,10 +171,22 @@ class WakeUpTest {
     }
 
     @Test
-    fun aCancelledRingIsNotSaved() {
+    fun anInterruptedRingIsNotSaved() = runTest {
         wakeUp.start(seven)
-        wakeUp.cancel()
+        wakeUp.interrupt()
         assertNull(wakeUp.ring.value)
         assertEquals(emptyList<HistoryEntry>(), history)
+    }
+}
+
+class TestNextRingClock : NextRingClock {
+    var bookedAt: Long? = null
+
+    override fun set(triggerAtMillis: Long) {
+        bookedAt = triggerAtMillis
+    }
+
+    override fun cancel() {
+        bookedAt = null
     }
 }

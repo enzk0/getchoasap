@@ -7,16 +7,17 @@ import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.time.ZonedDateTime
 
 @Database(
-    entities = [Alarm::class, HistoryEntry::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 2, to = 3)]
+    entities = [Alarm::class, HistoryEntry::class, SavedWakeUp::class],
+    version = 4,
+    autoMigrations = [AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)]
 )
 @TypeConverters(Converters::class)
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
-    abstract fun historyDao(): HistoryDao
+    abstract fun wakeUpDao(): WakeUpDao
 }
 
 class Converters {
@@ -32,4 +33,10 @@ class Converters {
 
     @TypeConverter
     fun toDateTime(text: String): LocalDateTime = LocalDateTime.parse(text)
+
+    @TypeConverter
+    fun fromZonedDateTime(time: ZonedDateTime): String = time.toString()
+
+    @TypeConverter
+    fun toZonedDateTime(text: String): ZonedDateTime = ZonedDateTime.parse(text)
 }

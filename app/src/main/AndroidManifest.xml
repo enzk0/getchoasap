@@ -36,6 +36,9 @@
             android:name=".ringing.AlarmReceiver"
             android:exported="false" />
         <receiver
+            android:name=".ringing.NextRingReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".schedule.RestoreReceiver"
             android:exported="true">
             <intent-filter>

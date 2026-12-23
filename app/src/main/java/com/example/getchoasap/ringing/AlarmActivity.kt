@@ -70,14 +70,14 @@ class AlarmActivity : ComponentActivity() {
             started = started,
             motion = motion,
             secondsUntilStop = secondsUntilStop(ring),
-            onStartChallenge = { ring.startChallenge(SystemClock.elapsedRealtime()) },
-            onStop = { wakeUp.stop(ring) },
+            onStartChallenge = { lifecycleScope.launch { wakeUp.startChallenge(ring) } },
+            onStop = { lifecycleScope.launch { wakeUp.stop(ring) } },
             motionCheck = { modifier ->
                 MotionCheck(
                     modifier = modifier,
                     onState = { state ->
                         motion = state
-                        wakeUp.report(ring, state)
+                        lifecycleScope.launch { wakeUp.report(ring, state) }
                     }
                 )
             }

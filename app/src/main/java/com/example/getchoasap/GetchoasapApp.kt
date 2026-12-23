@@ -6,21 +6,24 @@ import androidx.room.Room
 import com.example.getchoasap.data.AlarmDatabase
 import com.example.getchoasap.data.AlarmRepository
 import com.example.getchoasap.ringing.WakeUp
+import com.example.getchoasap.ringing.showMissedAlarm
 import com.example.getchoasap.schedule.AndroidAlarmClock
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import com.example.getchoasap.schedule.AndroidNextRingClock
 
 class GetchoasapApp : Application() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val database by lazy {
         Room.databaseBuilder(this, AlarmDatabase::class.java, "alarms.db")
             .fallbackToDestructiveMigrationFrom(true, 1)
             .build()
     }
     val alarmRepository by lazy { AlarmRepository(database.alarmDao(), AndroidAlarmClock(this)) }
-    val wakeUp = WakeUp(onEnded = { entry -> scope.launch { database.historyDao().insert(entry) } })
+    val wakeUp by lazy {
+        WakeUp(
+            dao = database.wakeUpDao(),
+            nextRing = AndroidNextRingClock(this),
+            onMissed = { alarm -> showMissedAlarm(this, alarm) }
+        )
+    }
 }
 
 val Context.getchoasapApp: GetchoasapApp

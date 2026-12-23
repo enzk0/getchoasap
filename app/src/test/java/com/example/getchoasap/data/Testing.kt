@@ -46,3 +46,22 @@ class TestAlarmDao : AlarmDao {
         rows.update { it - alarm.id }
     }
 }
+
+class TestWakeUpDao : WakeUpDao {
+    var saved: SavedWakeUp? = null
+    val history = mutableListOf<HistoryEntry>()
+
+    override suspend fun get(): SavedWakeUp? = saved
+
+    override suspend fun save(wakeUp: SavedWakeUp) {
+        saved = wakeUp
+    }
+
+    override suspend fun delete() {
+        saved = null
+    }
+
+    override suspend fun insert(entry: HistoryEntry) {
+        history.add(entry)
+    }
+}

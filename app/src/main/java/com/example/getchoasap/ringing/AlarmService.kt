@@ -38,7 +38,7 @@ class AlarmService : Service() {
 
     override fun onDestroy() {
         sound.stop()
-        if (waitForEnd?.isActive == true) wakeUp.cancel()
+        if (waitForEnd?.isActive == true) wakeUp.interrupt()
         scope.cancel()
         super.onDestroy()
     }

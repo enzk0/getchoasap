@@ -2,17 +2,16 @@ package com.example.getchoasap
 
 import android.content.BroadcastReceiver
 import android.content.Context
-import com.example.getchoasap.data.AlarmRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-fun BroadcastReceiver.withAlarmRepository(context: Context, work: suspend (AlarmRepository) -> Unit) {
-    val repository = context.getchoasapApp.alarmRepository
+fun BroadcastReceiver.inBackground(context: Context, work: suspend (GetchoasapApp) -> Unit) {
+    val app = context.getchoasapApp
     val result = goAsync()
     CoroutineScope(Dispatchers.IO).launch {
         try {
-            work(repository)
+            work(app)
         } finally {
             result.finish()
         }

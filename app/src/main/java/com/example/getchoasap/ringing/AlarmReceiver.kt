@@ -4,16 +4,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.example.getchoasap.getchoasapApp
-import com.example.getchoasap.withAlarmRepository
+import com.example.getchoasap.inBackground
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getIntExtra(EXTRA_ALARM_ID, -1)
-        withAlarmRepository(context) { repository ->
-            repository.rang(alarmId)?.let { alarm ->
+        inBackground(context) { app ->
+            app.alarmRepository.rang(alarmId)?.let { alarm ->
                 Log.d("Alarm", "ring ${alarm.id}")
-                context.getchoasapApp.wakeUp.start(alarm)
+                app.wakeUp.start(alarm)
                 AlarmService.start(context)
             }
         }

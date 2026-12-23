@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.example.getchoasap.data.AlarmClock
+import com.example.getchoasap.openAppIntent
 import com.example.getchoasap.ringing.AlarmReceiver
 
 class AndroidAlarmClock(context: Context) : AlarmClock {
@@ -12,17 +13,12 @@ class AndroidAlarmClock(context: Context) : AlarmClock {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun set(id: Int, triggerAtMillis: Long) {
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, openAppIntent()), ringIntent(id))
+        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, openAppIntent(context)), ringIntent(id))
     }
 
     override fun cancel(id: Int) {
         manager.cancel(ringIntent(id))
     }
-
-    private fun openAppIntent(): PendingIntent? =
-        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
-            PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
-        }
 
     private fun ringIntent(id: Int): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).putExtra(AlarmReceiver.EXTRA_ALARM_ID, id)
