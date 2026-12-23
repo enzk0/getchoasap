@@ -8,42 +8,57 @@ import android.media.RingtoneManager
 import android.media.ToneGenerator
 import android.util.Log
 
+interface PlayingSound {
+    fun setVolume(volume: Float)
+    fun stop()
+}
+
 class AlarmSound(
-    playDefault: (type: Int, onFailed: () -> Unit) -> () -> Unit,
-    playBeep: () -> () -> Unit
+    playDefault: (type: Int, volume: Float, onFailed: () -> Unit) -> PlayingSound,
+    playBeep: () -> PlayingSound
 ) {
     constructor(context: Context) : this(
-        playDefault = { type, onFailed -> loopDefaultSound(context, type, onFailed) },
+        playDefault = { type, volume, onFailed -> loopDefaultSound(context, type, volume, onFailed) },
         playBeep = ::loopBeep
     )
 
-    private val sounds = listOf<(onFailed: () -> Unit) -> () -> Unit>(
-        { onFailed -> playDefault(RingtoneManager.TYPE_ALARM, onFailed) },
-        { onFailed -> playDefault(RingtoneManager.TYPE_RINGTONE, onFailed) },
+    private val sounds = listOf<(onFailed: () -> Unit) -> PlayingSound>(
+        { onFailed -> playDefault(RingtoneManager.TYPE_ALARM, volume, onFailed) },
+        { onFailed -> playDefault(RingtoneManager.TYPE_RINGTONE, volume, onFailed) },
         { playBeep() }
     )
-    private var stopPlaying: (() -> Unit)? = null
+    private var volume = 1f
+    private var playing: PlayingSound? = null
 
     fun start() {
-        if (stopPlaying == null) playFrom(0)
+        if (playing == null) playFrom(0)
+    }
+
+    fun setVolume(volume: Float) {
+        this.volume = volume
+        playing?.setVolume(volume)
     }
 
     fun stop() {
-        stopPlaying?.invoke()
-        stopPlaying = null
+        playing?.stop()
+        playing = null
     }
 
     private fun playFrom(index: Int) {
         val play = sounds.getOrNull(index) ?: return
+        var sound: PlayingSound? = null
         val playNext = {
-            stop()
-            playFrom(index + 1)
+            if (playing === sound) {
+                stop()
+                playFrom(index + 1)
+            }
         }
-        stopPlaying = tryToPlay { play(playNext) }
-        if (stopPlaying == null) playFrom(index + 1)
+        sound = tryToPlay { play(playNext) }
+        playing = sound
+        if (sound == null) playFrom(index + 1)
     }
 
-    private fun tryToPlay(play: () -> () -> Unit): (() -> Unit)? =
+    private fun tryToPlay(play: () -> PlayingSound): PlayingSound? =
         try {
             play()
         } catch (e: Exception) {
@@ -51,7 +66,7 @@ class AlarmSound(
         }
 }
 
-private fun loopDefaultSound(context: Context, type: Int, onFailed: () -> Unit): () -> Unit {
+private fun loopDefaultSound(context: Context, type: Int, volume: Float, onFailed: () -> Unit): PlayingSound {
     val player = MediaPlayer()
     try {
         player.setAudioAttributes(
@@ -59,6 +74,7 @@ private fun loopDefaultSound(context: Context, type: Int, onFailed: () -> Unit):
         )
         player.setDataSource(context, RingtoneManager.getDefaultUri(type))
         player.isLooping = true
+        player.setVolume(volume, volume)
         player.setOnErrorListener { _, what, extra ->
             Log.w("Alarm", "default sound of type $type stopped playing: $what, $extra")
             onFailed()
@@ -71,11 +87,17 @@ private fun loopDefaultSound(context: Context, type: Int, onFailed: () -> Unit):
         player.release()
         throw e
     }
-    return player::release
+    return object : PlayingSound {
+        override fun setVolume(volume: Float) = player.setVolume(volume, volume)
+        override fun stop() = player.release()
+    }
 }
 
-private fun loopBeep(): () -> Unit {
+private fun loopBeep(): PlayingSound {
     val tone = ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME)
     tone.startTone(ToneGenerator.TONE_SUP_BUSY)
-    return tone::release
+    return object : PlayingSound {
+        override fun setVolume(volume: Float) {}
+        override fun stop() = tone.release()
+    }
 }

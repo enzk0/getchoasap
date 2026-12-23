@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.getchoasap.R
@@ -15,6 +16,7 @@ import com.example.getchoasap.getchoasapApp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -23,12 +25,13 @@ class AlarmService : Service() {
     private val wakeUp by lazy { getchoasapApp.wakeUp }
     private val scope = MainScope()
     private var waitForEnd: Job? = null
+    private var risingSound: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, notification(quiet = intent?.action == ACTION_SHOW_AGAIN))
-        if (wakeUp.ring.value != null) sound.start()
+        if (wakeUp.ring.value != null && risingSound == null) risingSound = scope.launch { playRisingSound() }
         stopWhenWakeUpEnds(startId)
         return START_NOT_STICKY
     }
@@ -40,9 +43,23 @@ class AlarmService : Service() {
         super.onDestroy()
     }
 
+    private suspend fun playRisingSound() {
+        val startedAt = SystemClock.elapsedRealtime()
+        sound.setVolume(risingVolume(0))
+        sound.start()
+        do {
+            delay(250)
+            val volume = risingVolume(SystemClock.elapsedRealtime() - startedAt)
+            sound.setVolume(volume)
+        } while (volume < 1f)
+    }
+
     private fun notification(quiet: Boolean): Notification {
         val channel = NotificationChannel(CHANNEL_ID, "Alarms", NotificationManager.IMPORTANCE_HIGH)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        channel.setSound(null, null)
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL_ID)
+        manager.createNotificationChannel(channel)
 
         val showAgain = PendingIntent.getService(
             this, 0, intent(this).setAction(ACTION_SHOW_AGAIN), PendingIntent.FLAG_IMMUTABLE
@@ -72,7 +89,8 @@ class AlarmService : Service() {
 
     companion object {
         private const val ACTION_SHOW_AGAIN = "SHOW_AGAIN"
-        private const val CHANNEL_ID = "alarm"
+        private const val CHANNEL_ID = "ringing"
+        private const val OLD_CHANNEL_ID = "alarm"
         private const val NOTIFICATION_ID = 1
 
         private fun intent(context: Context) = Intent(context, AlarmService::class.java)
