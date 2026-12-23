@@ -25,15 +25,15 @@ class AlarmRepository(
         dao.delete(alarm)
     }
 
-    suspend fun rang(id: Int): Boolean {
+    suspend fun rang(id: Int): Alarm? {
         val alarm = dao.getById(id)
-        if (alarm == null || !alarm.enabled) return false
+        if (alarm == null || !alarm.enabled) return null
         if (alarm.days.isEmpty()) {
             save(alarm.copy(enabled = false))
         } else {
             sync(alarm)
         }
-        return true
+        return alarm
     }
 
     suspend fun restoreAll() {

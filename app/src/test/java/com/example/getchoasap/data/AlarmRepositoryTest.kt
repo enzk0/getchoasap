@@ -61,7 +61,7 @@ class AlarmRepositoryTest {
         repository.save(Alarm(hour = 7, minute = 0))
         now = LocalDateTime.of(2026, 12, 14, 7, 0)
 
-        assertTrue(repository.rang(1))
+        assertEquals(Alarm(id = 1, hour = 7, minute = 0), repository.rang(1))
         assertFalse(dao.rows.value.getValue(1).enabled)
         assertNull(clock.scheduled[1])
     }
@@ -71,14 +71,14 @@ class AlarmRepositoryTest {
         repository.save(Alarm(hour = 7, minute = 0, days = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)))
         now = LocalDateTime.of(2026, 12, 14, 7, 0)
 
-        assertTrue(repository.rang(1))
+        assertEquals(dao.rows.value.getValue(1), repository.rang(1))
         assertTrue(dao.rows.value.getValue(1).enabled)
         assertEquals(millis(LocalDateTime.of(2026, 12, 16, 7, 0)), clock.scheduled[1])
     }
 
     @Test
     fun deletedAlarmDoesNotRing() = runBlocking {
-        assertFalse(repository.rang(42))
+        assertNull(repository.rang(42))
         assertTrue(clock.scheduled.isEmpty())
     }
 
@@ -86,7 +86,7 @@ class AlarmRepositoryTest {
     fun disabledAlarmDoesNotRing() = runBlocking {
         repository.save(Alarm(hour = 7, minute = 0, enabled = false))
 
-        assertFalse(repository.rang(1))
+        assertNull(repository.rang(1))
     }
 
     @Test

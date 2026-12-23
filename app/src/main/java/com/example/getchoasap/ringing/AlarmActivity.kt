@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.motion.MotionCheck
 import com.example.getchoasap.motion.MotionState
 import com.example.getchoasap.motion.UnavailableReason
@@ -38,8 +39,9 @@ class AlarmActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
+        val getcho = getchoasapApp.getcho
         lifecycleScope.launch {
-            AlarmService.ringing.first { ringing -> !ringing }
+            getcho.alarm.first { alarm -> alarm == null }
             finish()
         }
         setContent {
@@ -62,12 +64,10 @@ class AlarmActivity : ComponentActivity() {
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                             onState = { state ->
                                 motion = state
-                                if (state is MotionState.Measuring && state.progress >= 1f) {
-                                    AlarmService.stop(this@AlarmActivity)
-                                }
+                                if (state is MotionState.Measuring) getcho.progress(state.progress)
                             }
                         )
-                        Button(onClick = { AlarmService.stop(this@AlarmActivity) }) { Text("Stop") }
+                        Button(onClick = { getcho.stop() }) { Text("Stop") }
                     }
                 }
             }

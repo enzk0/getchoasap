@@ -8,7 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 fun BroadcastReceiver.withAlarmRepository(context: Context, work: suspend (AlarmRepository) -> Unit) {
-    val repository = (context.applicationContext as GetchoasapApp).alarmRepository
+    val repository = context.getchoasapApp.alarmRepository
     val result = goAsync()
     CoroutineScope(Dispatchers.IO).launch {
         try {

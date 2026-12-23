@@ -10,18 +10,25 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.getchoasap.R
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.example.getchoasap.getchoasapApp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class AlarmService : Service() {
     private val sound = AlarmSound(this)
+    private val getcho by lazy { getchoasapApp.getcho }
+    private val scope = MainScope()
+    private var waitForEnd: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            stopSelf()
+            getcho.stop()
+            stopSelf(startId)
             return START_NOT_STICKY
         }
 
@@ -42,18 +49,27 @@ class AlarmService : Service() {
             .setContentIntent(openScreenPending)
             .setFullScreenIntent(openScreenPending, true)
             .build()
-        _ringing.value = true
         startForeground(NOTIFICATION_ID, notification)
 
         sound.start()
+        stopWhenGetchoEnds(startId)
 
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         sound.stop()
-        _ringing.value = false
+        if (waitForEnd?.isActive == true) getcho.stop()
+        scope.cancel()
         super.onDestroy()
+    }
+
+    private fun stopWhenGetchoEnds(startId: Int) {
+        waitForEnd?.cancel()
+        waitForEnd = scope.launch {
+            getcho.alarm.first { alarm -> alarm == null }
+            stopSelf(startId)
+        }
     }
 
     companion object {
@@ -61,17 +77,10 @@ class AlarmService : Service() {
         private const val CHANNEL_ID = "alarm"
         private const val NOTIFICATION_ID = 1
 
-        private val _ringing = MutableStateFlow(false)
-        val ringing: StateFlow<Boolean> = _ringing.asStateFlow()
-
         private fun intent(context: Context) = Intent(context, AlarmService::class.java)
 
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, intent(context))
-        }
-
-        fun stop(context: Context) {
-            context.stopService(intent(context))
         }
     }
 }
