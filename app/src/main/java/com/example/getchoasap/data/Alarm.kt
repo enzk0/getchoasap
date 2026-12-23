@@ -21,9 +21,6 @@ data class Alarm(
         require(minute in 0..59) { "minute must be 0..59, was $minute" }
     }
 
-    val minutesOfDay: Int
-        get() = hour * 60 + minute
-
     val timeText: String
         get() {
             val hourOnClock = if (hour % 12 == 0) 12 else hour % 12
