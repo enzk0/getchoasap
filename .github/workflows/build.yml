@@ -28,6 +28,14 @@ jobs:
 
       - run: ./gradlew assembleDebug testDebugUnitTest
 
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: getchoasap-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
