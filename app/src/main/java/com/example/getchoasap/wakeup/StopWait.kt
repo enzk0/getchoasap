@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.wakeup
 
 class StopWait(private val lengthMs: Long = 30_000) {
     private var countedMs = 0L

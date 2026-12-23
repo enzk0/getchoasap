@@ -1,14 +1,14 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.wakeup
 
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.UnavailableReason
+import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.data.ChallengeType
+import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZonedDateTime
 
 class RingTest {
     private val ring = Ring(

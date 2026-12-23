@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import com.example.getchoasap.R
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.openAppIntent
+import com.example.getchoasap.wakeup.WakeUpNotices
 import java.util.Date
 
 private const val MISSED_CHANNEL_ID = "missed"

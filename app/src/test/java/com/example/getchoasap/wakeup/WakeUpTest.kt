@@ -1,22 +1,22 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.wakeup
 
+import com.example.getchoasap.challenge.ChallengeState
+import com.example.getchoasap.challenge.UnavailableReason
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeChoice
 import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.TestWakeUpDao
-import com.example.getchoasap.challenge.ChallengeState
-import com.example.getchoasap.challenge.UnavailableReason
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import kotlin.random.Random
 
 class WakeUpTest {
     private val seven = Alarm(id = 1, hour = 7)

@@ -1,13 +1,13 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.wakeup
 
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.MathChallenge
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeType
+import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.ZonedDateTime
 
 const val RING_LENGTH_MS = 5 * 60_000L
 

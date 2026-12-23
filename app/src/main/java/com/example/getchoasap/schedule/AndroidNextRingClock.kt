@@ -5,8 +5,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.example.getchoasap.openAppIntent
-import com.example.getchoasap.ringing.NextRingClock
 import com.example.getchoasap.ringing.NextRingReceiver
+import com.example.getchoasap.wakeup.NextRingClock
 
 class AndroidNextRingClock(context: Context) : NextRingClock {
     private val context = context.applicationContext

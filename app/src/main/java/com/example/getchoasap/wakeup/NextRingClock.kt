@@ -1,4 +1,4 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.wakeup
 
 interface NextRingClock {
     fun set(triggerAtMillis: Long)

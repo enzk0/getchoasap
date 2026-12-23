@@ -1,6 +1,7 @@
-package com.example.getchoasap.ringing
+package com.example.getchoasap.wakeup
 
 import android.os.SystemClock
+import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeChoice
 import com.example.getchoasap.data.ChallengeType
@@ -10,7 +11,8 @@ import com.example.getchoasap.data.SavedWakeUp
 import com.example.getchoasap.data.Streak
 import com.example.getchoasap.data.WakeUpDao
 import com.example.getchoasap.data.streakOf
-import com.example.getchoasap.challenge.ChallengeState
+import java.time.ZonedDateTime
+import kotlin.random.Random
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +23,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.time.ZonedDateTime
-import kotlin.random.Random
 
 private const val DEFAULT_SNOOZES = 2
 private const val SNOOZE_MS = 5 * 60_000L

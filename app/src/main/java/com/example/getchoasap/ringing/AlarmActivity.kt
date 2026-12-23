@@ -23,6 +23,8 @@ import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.theme.GetchoasapTheme
+import com.example.getchoasap.wakeup.Ring
+import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
