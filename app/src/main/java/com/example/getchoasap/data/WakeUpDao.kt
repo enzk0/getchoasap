@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WakeUpDao {
@@ -16,6 +17,9 @@ interface WakeUpDao {
 
     @Query("DELETE FROM SavedWakeUp")
     suspend fun delete()
+
+    @Query("SELECT * FROM HistoryEntry")
+    fun history(): Flow<List<HistoryEntry>>
 
     @Insert
     suspend fun insert(entry: HistoryEntry)

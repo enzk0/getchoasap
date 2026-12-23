@@ -6,6 +6,7 @@ import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.TestWakeUpDao
 import com.example.getchoasap.motion.MotionState
 import com.example.getchoasap.motion.UnavailableReason
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -420,6 +421,50 @@ class WakeUpTest {
         newProcess().restore()
         assertNull(notices.quietUntil)
         assertEquals(listOf(seven), missed)
+    }
+
+    private fun earnOneCharge() {
+        for (day in 1..3) {
+            history.add(
+                HistoryEntry(
+                    id = day,
+                    firstRing = LocalDateTime.of(2026, 12, day, 7, 0),
+                    ending = Ending.PASSED,
+                    minutesToEnd = 1
+                )
+            )
+        }
+    }
+
+    private suspend fun snoozeAndRing() {
+        wakeUp.snooze(wakeUp.ring.value!!)
+        pass(5)
+        wakeUp.ringAgain()
+    }
+
+    @Test
+    fun aChargeIsUsedAfterTheTwoSnoozes() = runTest {
+        earnOneCharge()
+        wakeUp.start(seven)
+        assertEquals(3, wakeUp.ring.value!!.snoozesLeft)
+        repeat(3) { snoozeAndRing() }
+        assertEquals(0, wakeUp.ring.value!!.snoozesLeft)
+        wakeUp.stop(wakeUp.ring.value!!)
+        assertEquals(3, history.last().snoozesUsed)
+        assertEquals(1, history.last().chargesUsed)
+        assertEquals(0, wakeUp.streak.first().charges)
+    }
+
+    @Test
+    fun givingUpNeverUsesACharge() = runTest {
+        earnOneCharge()
+        wakeUp.start(seven)
+        repeat(2) { snoozeAndRing() }
+        assertNull(nextRing.bookedAt)
+        pass(5)
+        wakeUp.giveUp(wakeUp.ring.value!!)
+        assertEquals(listOf(seven), missed)
+        assertEquals(0, history.last().chargesUsed)
     }
 }
 

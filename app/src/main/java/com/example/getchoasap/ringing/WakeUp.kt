@@ -5,12 +5,17 @@ import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.SavedWakeUp
+import com.example.getchoasap.data.Streak
 import com.example.getchoasap.data.WakeUpDao
+import com.example.getchoasap.data.streakOf
 import com.example.getchoasap.motion.MotionState
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -29,6 +34,7 @@ class WakeUp(
 ) {
     private val _ring = MutableStateFlow<Ring?>(null)
     val ring: StateFlow<Ring?> = _ring.asStateFlow()
+    val streak: Flow<Streak> = dao.history().map { history -> streakOf(history) }
     private val oneAtATime = Mutex()
 
     suspend fun start(alarm: Alarm) = change {
@@ -105,7 +111,7 @@ class WakeUp(
         ).withRingEnding(nowMs() + RING_LENGTH_MS)
         saveAndBook(saved)
         notices.clear()
-        _ring.value = Ring(saved, snoozesLeft = DEFAULT_SNOOZES - saved.snoozesUsed, startedMs = elapsedMs())
+        _ring.value = Ring(saved, snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - saved.snoozesUsed, startedMs = elapsedMs())
     }
 
     private suspend fun beQuiet(saved: SavedWakeUp) {
@@ -139,6 +145,7 @@ class WakeUp(
         ending = ending,
         minutesToEnd = ((endedAt - wakeUp.firstRing.toInstant().toEpochMilli()) / 60_000).toInt().coerceAtLeast(0),
         snoozesUsed = wakeUp.snoozesUsed,
+        chargesUsed = (wakeUp.snoozesUsed - DEFAULT_SNOOZES).coerceAtLeast(0),
         label = wakeUp.alarm.label
     )
 

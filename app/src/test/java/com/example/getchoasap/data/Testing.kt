@@ -3,6 +3,7 @@ package com.example.getchoasap.data
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -50,6 +51,8 @@ class TestAlarmDao : AlarmDao {
 class TestWakeUpDao : WakeUpDao {
     var saved: SavedWakeUp? = null
     val history = mutableListOf<HistoryEntry>()
+
+    override fun history(): Flow<List<HistoryEntry>> = flow { emit(history.toList()) }
 
     override suspend fun get(): SavedWakeUp? = saved
 
