@@ -40,7 +40,7 @@ class AlarmActivity : ComponentActivity() {
         lifecycleScope.launch {
             if (savedInstanceState == null && intent.action == ACTION_RING_NOW) {
                 wakeUp.ringNow()
-                if (wakeUp.ring.value != null) AlarmService.start(this@AlarmActivity)
+                if (wakeUp.ring.value != null) AlarmService.start(this@AlarmActivity, quietly = true)
             }
             wakeUp.ring.first { ring -> ring == null }
             finish()

@@ -77,7 +77,7 @@ class AlarmService : Service() {
         manager.createNotificationChannel(channel)
 
         val showAgain = PendingIntent.getService(
-            this, 0, intent(this).setAction(ACTION_SHOW_AGAIN), PendingIntent.FLAG_IMMUTABLE
+            this, 0, intent(this).setAction(ACTION_SHOW_QUIETLY), PendingIntent.FLAG_IMMUTABLE
         )
         val snooze = PendingIntent.getService(
             this, 0, intent(this).setAction(ACTION_SNOOZE), PendingIntent.FLAG_IMMUTABLE
@@ -107,7 +107,7 @@ class AlarmService : Service() {
     }
 
     companion object {
-        private const val ACTION_SHOW_AGAIN = "SHOW_AGAIN"
+        private const val ACTION_SHOW_QUIETLY = "SHOW_QUIETLY"
         private const val ACTION_SNOOZE = "SNOOZE"
         private const val CHANNEL_ID = "ringing"
         private const val OLD_CHANNEL_ID = "alarm"
@@ -115,8 +115,9 @@ class AlarmService : Service() {
 
         private fun intent(context: Context) = Intent(context, AlarmService::class.java)
 
-        fun start(context: Context) {
-            ContextCompat.startForegroundService(context, intent(context))
+        fun start(context: Context, quietly: Boolean = false) {
+            val action = if (quietly) ACTION_SHOW_QUIETLY else null
+            ContextCompat.startForegroundService(context, intent(context).setAction(action))
         }
     }
 }
