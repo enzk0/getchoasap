@@ -1,5 +1,6 @@
 package com.example.getchoasap.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.DayOfWeek
@@ -15,6 +16,8 @@ data class Alarm(
     val label: String? = null,
     val enabled: Boolean = true,
     val days: Set<DayOfWeek> = emptySet(),
+    @ColumnInfo(defaultValue = "MOTION")
+    val challenge: ChallengeChoice = ChallengeChoice.MOTION,
 ) {
     init {
         require(hour in 0..23) { "hour must be 0..23, was $hour" }
@@ -37,3 +40,5 @@ data class Alarm(
             else -> days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.US) }
         }
 }
+
+enum class ChallengeChoice { MOTION, MATH, RANDOM }

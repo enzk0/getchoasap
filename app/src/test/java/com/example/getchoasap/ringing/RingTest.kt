@@ -1,6 +1,7 @@
 package com.example.getchoasap.ringing
 
 import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.data.SavedWakeUp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,7 +17,7 @@ class RingTest {
         ringEndsAt = 0,
         nextRingAt = null
     )
-    private val ring = Ring(wakeUp, snoozesLeft = 2, startedMs = 100_000)
+    private val ring = Ring(wakeUp, snoozesLeft = 2, firstChallenge = ChallengeType.MOTION, startedMs = 100_000)
 
     @Test
     fun lookingAtTheScreenDoesNotStartTheWait() {
@@ -55,5 +56,24 @@ class RingTest {
         ring.startChallenge(300_000)
         ring.startChallenge(500_000)
         assertEquals(100_000L, ring.untilGiveUp(500_000))
+    }
+
+    @Test
+    fun switchingGoesToTheOtherChallengeAndKeepsTheWait() {
+        ring.startChallenge(100_000)
+        ring.challengeUnavailable = true
+        ring.switchChallenge()
+        assertEquals(ChallengeType.MATH, ring.challenge.value)
+        assertFalse(ring.challengeUnavailable)
+        assertEquals(20_000L, ring.untilStop(110_000))
+        ring.switchChallenge()
+        assertEquals(ChallengeType.MOTION, ring.challenge.value)
+    }
+
+    @Test
+    fun switchingRestartsTheMath() {
+        ring.math.answer(ring.math.progress.value.question.answer)
+        ring.switchChallenge()
+        assertEquals(0, ring.math.progress.value.correct)
     }
 }

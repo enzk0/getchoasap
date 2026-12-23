@@ -14,9 +14,9 @@ data class HistoryEntry(
     val snoozesUsed: Int = 0,
     val chargesUsed: Int = 0,
     val label: String? = null,
-    val challenge: ChallengeType = ChallengeType.MOTION,
+    val challenge: ChallengeType? = null,
 )
 
 enum class Ending { PASSED, WAITED, UNAVAILABLE, MISSED }
 
-enum class ChallengeType { MOTION }
+enum class ChallengeType { MOTION, MATH }

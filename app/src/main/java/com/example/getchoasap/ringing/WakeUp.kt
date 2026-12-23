@@ -2,6 +2,8 @@ package com.example.getchoasap.ringing
 
 import android.os.SystemClock
 import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.data.ChallengeChoice
+import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.SavedWakeUp
@@ -20,6 +22,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.ZonedDateTime
+import kotlin.random.Random
 
 private const val DEFAULT_SNOOZES = 2
 private const val SNOOZE_MS = 5 * 60_000L
@@ -31,6 +34,7 @@ class WakeUp(
     private val notices: WakeUpNotices,
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() },
     private val elapsedMs: () -> Long = { SystemClock.elapsedRealtime() },
+    private val random: Random = Random.Default,
 ) {
     private val _ring = MutableStateFlow<Ring?>(null)
     val ring: StateFlow<Ring?> = _ring.asStateFlow()
@@ -111,7 +115,12 @@ class WakeUp(
         ).withRingEnding(nowMs() + RING_LENGTH_MS)
         saveAndBook(saved)
         notices.clear()
-        _ring.value = Ring(saved, snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - saved.snoozesUsed, startedMs = elapsedMs())
+        _ring.value = Ring(
+            wakeUp = saved,
+            snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - saved.snoozesUsed,
+            firstChallenge = firstChallengeFor(saved.alarm.challenge),
+            startedMs = elapsedMs()
+        )
     }
 
     private suspend fun beQuiet(saved: SavedWakeUp) {
@@ -122,7 +131,7 @@ class WakeUp(
 
     private suspend fun miss(saved: SavedWakeUp) {
         notices.clear()
-        dao.end(historyOf(saved, Ending.MISSED, saved.ringEndsAt))
+        dao.end(historyOf(saved, Ending.MISSED, saved.ringEndsAt, challenge = null))
         notices.missed(saved.alarm)
     }
 
@@ -133,20 +142,32 @@ class WakeUp(
 
     private suspend fun end(ring: Ring, ending: Ending) = changeIfCurrent(ring) {
         try {
-            dao.end(historyOf(ring.wakeUp, ending, nowMs()))
+            dao.end(historyOf(ring.wakeUp, ending, nowMs(), ring.challenge.value))
             nextRing.cancel()
         } finally {
             _ring.value = null
         }
     }
 
-    private fun historyOf(wakeUp: SavedWakeUp, ending: Ending, endedAt: Long) = HistoryEntry(
+    private fun firstChallengeFor(choice: ChallengeChoice): ChallengeType = when (choice) {
+        ChallengeChoice.MOTION -> ChallengeType.MOTION
+        ChallengeChoice.MATH -> ChallengeType.MATH
+        ChallengeChoice.RANDOM -> ChallengeType.entries.random(random)
+    }
+
+    private fun historyOf(
+        wakeUp: SavedWakeUp,
+        ending: Ending,
+        endedAt: Long,
+        challenge: ChallengeType?
+    ) = HistoryEntry(
         firstRing = wakeUp.firstRing.toLocalDateTime(),
         ending = ending,
         minutesToEnd = ((endedAt - wakeUp.firstRing.toInstant().toEpochMilli()) / 60_000).toInt().coerceAtLeast(0),
         snoozesUsed = wakeUp.snoozesUsed,
         chargesUsed = (wakeUp.snoozesUsed - DEFAULT_SNOOZES).coerceAtLeast(0),
-        label = wakeUp.alarm.label
+        label = wakeUp.alarm.label,
+        challenge = challenge
     )
 
     private fun nowMs(): Long = now().toInstant().toEpochMilli()

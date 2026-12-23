@@ -1,6 +1,8 @@
 package com.example.getchoasap.ringing
 
 import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.data.ChallengeChoice
+import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.TestWakeUpDao
@@ -14,6 +16,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.random.Random
 
 class WakeUpTest {
     private val seven = Alarm(id = 1, hour = 7)
@@ -31,7 +34,8 @@ class WakeUpTest {
         nextRing = nextRing,
         notices = notices,
         now = { now },
-        elapsedMs = { elapsed }
+        elapsedMs = { elapsed },
+        random = Random(1)
     )
 
     @Test
@@ -115,7 +119,8 @@ class WakeUpTest {
             firstRing = LocalDateTime.of(2026, 12, 24, 7, 0),
             ending = Ending.PASSED,
             minutesToEnd = 4,
-            label = "Gym"
+            label = "Gym",
+            challenge = ChallengeType.MOTION
         )
         assertEquals(listOf(expected), history)
     }
@@ -465,6 +470,34 @@ class WakeUpTest {
         wakeUp.giveUp(wakeUp.ring.value!!)
         assertEquals(listOf(seven), missed)
         assertEquals(0, history.last().chargesUsed)
+    }
+
+    @Test
+    fun theAlarmDecidesTheChallenge() = runTest {
+        wakeUp.start(seven.copy(challenge = ChallengeChoice.MATH))
+        val ring = wakeUp.ring.value!!
+        assertEquals(ChallengeType.MATH, ring.challenge.value)
+        wakeUp.report(ring, ChallengeState.Measuring(1f))
+        assertEquals(ChallengeType.MATH, history.single().challenge)
+    }
+
+    @Test
+    fun randomPicksEveryChallengeNowAndThen() = runTest {
+        val picked = (1..30).map {
+            wakeUp.start(seven.copy(challenge = ChallengeChoice.RANDOM))
+            val ring = wakeUp.ring.value!!
+            wakeUp.stop(ring)
+            ring.challenge.value
+        }
+        assertEquals(setOf(ChallengeType.MOTION, ChallengeType.MATH), picked.toSet())
+    }
+
+    @Test
+    fun aMissedAlarmHasNoChallenge() = runTest {
+        wakeUp.start(seven)
+        pass(60)
+        newProcess().restore()
+        assertNull(history.single().challenge)
     }
 }
 
