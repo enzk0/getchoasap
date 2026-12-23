@@ -17,6 +17,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -25,13 +27,16 @@ class AlarmService : Service() {
     private val wakeUp by lazy { getchoasapApp.wakeUp }
     private val scope = MainScope()
     private var waitForEnd: Job? = null
-    private var risingSound: Job? = null
+    private var soundJob: Job? = null
+    private var giveUpJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         startForeground(NOTIFICATION_ID, notification(quiet = intent?.action == ACTION_SHOW_AGAIN))
-        if (wakeUp.ring.value != null && risingSound == null) risingSound = scope.launch { playRisingSound() }
+        val ring = wakeUp.ring.value
+        if (ring != null && soundJob == null) soundJob = scope.launch { playSound(rising = ring.isFirst) }
+        if (giveUpJob == null) giveUpJob = scope.launch { giveUpInTime() }
         stopWhenWakeUpEnds(startId)
         return START_NOT_STICKY
     }
@@ -43,15 +48,24 @@ class AlarmService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun playRisingSound() {
+    private suspend fun playSound(rising: Boolean) {
         val startedAt = SystemClock.elapsedRealtime()
-        sound.setVolume(risingVolume(0))
+        fun volumeNow() = if (rising) risingVolume(SystemClock.elapsedRealtime() - startedAt) else 1f
+        var volume = volumeNow()
+        sound.setVolume(volume)
         sound.start()
-        do {
+        while (volume < 1f) {
             delay(250)
-            val volume = risingVolume(SystemClock.elapsedRealtime() - startedAt)
+            volume = volumeNow()
             sound.setVolume(volume)
-        } while (volume < 1f)
+        }
+    }
+
+    private suspend fun giveUpInTime() {
+        wakeUp.ring.filterNotNull().collectLatest { ring ->
+            while (ring.untilGiveUp(SystemClock.elapsedRealtime()) > 0) delay(1_000)
+            wakeUp.giveUp(ring)
+        }
     }
 
     private fun notification(quiet: Boolean): Notification {

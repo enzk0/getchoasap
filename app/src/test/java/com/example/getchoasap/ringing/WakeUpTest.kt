@@ -177,6 +177,184 @@ class WakeUpTest {
         assertNull(wakeUp.ring.value)
         assertEquals(emptyList<HistoryEntry>(), history)
     }
+
+    private fun minutesFromStart(minutes: Long): Long =
+        ZonedDateTime.parse("2026-12-24T07:00+01:00[Europe/Berlin]").plusMinutes(minutes).toInstant().toEpochMilli()
+
+    private fun pass(minutes: Long) {
+        now = now.plusMinutes(minutes)
+        elapsed += minutes * 60_000
+    }
+
+    @Test
+    fun aRingBooksTheNextOneTenMinutesLater() = runTest {
+        wakeUp.start(seven)
+        assertEquals(minutesFromStart(10), nextRing.bookedAt)
+        assertEquals(minutesFromStart(10), dao.saved?.nextRingAt)
+    }
+
+    @Test
+    fun endingItRemovesTheBookingAndTheSavedWakeUp() = runTest {
+        wakeUp.start(seven)
+        wakeUp.stop(wakeUp.ring.value!!)
+        assertNull(nextRing.bookedAt)
+        assertNull(dao.saved)
+    }
+
+    @Test
+    fun theBookedRingStartsAFreshRingAndUsesASnooze() = runTest {
+        wakeUp.start(seven)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        wakeUp.interrupt()
+        pass(10)
+        wakeUp.ringAgain()
+        val ring = wakeUp.ring.value!!
+        assertEquals(seven, ring.alarm)
+        assertEquals(1, ring.wakeUp.snoozesUsed)
+        assertEquals(false, ring.challengeStarted.value)
+        assertEquals(minutesFromStart(20), nextRing.bookedAt)
+    }
+
+    @Test
+    fun theThirdRingIsTheLast() = runTest {
+        wakeUp.start(seven)
+        repeat(2) {
+            pass(10)
+            wakeUp.ringAgain()
+        }
+        assertEquals(2, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+        assertNull(nextRing.bookedAt)
+    }
+
+    @Test
+    fun theBookedRingAlsoWorksAfterTheAppWasKilled() = runTest {
+        wakeUp.start(seven)
+        pass(10)
+        val restarted = newProcess()
+        restarted.ringAgain()
+        pass(1)
+        restarted.stop(restarted.ring.value!!)
+        val entry = history.single()
+        assertEquals(LocalDateTime.of(2026, 12, 24, 7, 0), entry.firstRing)
+        assertEquals(11, entry.minutesToEnd)
+        assertEquals(1, entry.snoozesUsed)
+    }
+
+    @Test
+    fun aRingThatIsNoLongerBookedDoesNothing() = runTest {
+        wakeUp.ringAgain()
+        assertNull(wakeUp.ring.value)
+        wakeUp.start(seven)
+        pass(3)
+        wakeUp.ringAgain()
+        assertEquals(0, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+    }
+
+    @Test
+    fun givingUpKeepsTheWakeUpForTheNextRing() = runTest {
+        wakeUp.start(seven)
+        pass(5)
+        wakeUp.giveUp(wakeUp.ring.value!!)
+        assertNull(wakeUp.ring.value)
+        assertEquals(minutesFromStart(10), nextRing.bookedAt)
+        assertEquals(emptyList<HistoryEntry>(), history)
+        assertEquals(emptyList<Alarm>(), missed)
+    }
+
+    @Test
+    fun givingUpTheLastRingIsAMissedAlarm() = runTest {
+        wakeUp.start(seven)
+        repeat(2) {
+            pass(5)
+            wakeUp.giveUp(wakeUp.ring.value!!)
+            pass(5)
+            wakeUp.ringAgain()
+        }
+        pass(5)
+        wakeUp.giveUp(wakeUp.ring.value!!)
+        assertNull(wakeUp.ring.value)
+        assertNull(dao.saved)
+        assertEquals(listOf(seven), missed)
+        val entry = history.single()
+        assertEquals(Ending.MISSED, entry.ending)
+        assertEquals(25, entry.minutesToEnd)
+        assertEquals(2, entry.snoozesUsed)
+    }
+
+    @Test
+    fun startingTheChallengeMovesTheNextRingOnce() = runTest {
+        wakeUp.start(seven)
+        pass(4)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        pass(2)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        assertEquals(minutesFromStart(14), nextRing.bookedAt)
+    }
+
+    @Test
+    fun anAlarmDuringTheSilenceJoinsAndRingsNow() = runTest {
+        wakeUp.start(seven)
+        pass(5)
+        wakeUp.giveUp(wakeUp.ring.value!!)
+        pass(2)
+        wakeUp.start(Alarm(id = 2, hour = 7, minute = 7))
+        assertEquals(seven, wakeUp.ring.value!!.alarm)
+        assertEquals(1, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+    }
+
+    @Test
+    fun restoreBooksTheNextRingAgain() = runTest {
+        wakeUp.start(seven)
+        nextRing.cancel()
+        newProcess().restore()
+        assertEquals(minutesFromStart(10), nextRing.bookedAt)
+    }
+
+    @Test
+    fun aWakeUpKilledInItsLastRingIsMissedOnRestore() = runTest {
+        wakeUp.start(seven)
+        repeat(2) {
+            pass(10)
+            wakeUp.ringAgain()
+        }
+        newProcess().restore()
+        assertEquals(listOf(seven), missed)
+        assertEquals(25, history.single().minutesToEnd)
+    }
+
+    @Test
+    fun restoreLeavesARunningLastRingAlone() = runTest {
+        wakeUp.start(seven)
+        repeat(2) {
+            pass(10)
+            wakeUp.ringAgain()
+        }
+        wakeUp.restore()
+        assertEquals(emptyList<Alarm>(), missed)
+        assertEquals(2, wakeUp.ring.value!!.wakeUp.snoozesUsed)
+    }
+
+    @Test
+    fun aNextRingLongOverdueIsMissedOnRestore() = runTest {
+        wakeUp.start(seven)
+        nextRing.cancel()
+        pass(16)
+        newProcess().restore()
+        assertEquals(listOf(seven), missed)
+        assertNull(nextRing.bookedAt)
+    }
+
+    @Test
+    fun anAlarmAfterAForgottenWakeUpStartsAFreshOne() = runTest {
+        val eight = Alarm(id = 2, hour = 8)
+        wakeUp.start(seven)
+        pass(60)
+        val restarted = newProcess()
+        restarted.start(eight)
+        assertEquals(listOf(seven), missed)
+        assertEquals(eight, restarted.ring.value!!.alarm)
+        assertEquals(0, restarted.ring.value!!.wakeUp.snoozesUsed)
+    }
 }
 
 class TestNextRingClock : NextRingClock {
