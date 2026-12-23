@@ -1,5 +1,8 @@
 package com.example.getchoasap.data
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -119,5 +122,35 @@ class AlarmRepositoryTest {
         repository.restoreAll()
 
         assertEquals(millis(LocalDateTime.of(2026, 12, 15, 7, 0)), clock.scheduled[1])
+    }
+
+    @Test
+    fun aSaveCancelledHalfwayStillBooksTheAlarm() = runBlocking {
+        val pause = CompletableDeferred<Unit>()
+        dao.pause = pause
+        val saving = launch(start = CoroutineStart.UNDISPATCHED) { repository.save(Alarm(hour = 7, minute = 0)) }
+
+        saving.cancel()
+        pause.complete(Unit)
+        saving.join()
+
+        assertEquals(setOf(1), dao.rows.value.keys)
+        assertEquals(mapOf(1 to millis(LocalDateTime.of(2026, 12, 14, 7, 0))), clock.scheduled)
+    }
+
+    @Test
+    fun anEditDuringARestoreKeepsTheNewTime() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        val pause = CompletableDeferred<Unit>()
+        dao.pause = pause
+        val restoring = launch(start = CoroutineStart.UNDISPATCHED) { repository.restoreAll() }
+        val saving = launch(start = CoroutineStart.UNDISPATCHED) { repository.save(Alarm(id = 1, hour = 9)) }
+
+        pause.complete(Unit)
+        restoring.join()
+        saving.join()
+
+        assertEquals(9, dao.rows.value.getValue(1).hour)
+        assertEquals(mapOf(1 to millis(LocalDateTime.of(2026, 12, 14, 9, 0))), clock.scheduled)
     }
 }

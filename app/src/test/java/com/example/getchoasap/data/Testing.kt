@@ -1,5 +1,6 @@
 package com.example.getchoasap.data
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -19,18 +20,21 @@ class TestAlarmClock : AlarmClock {
 
 class TestAlarmDao : AlarmDao {
     val rows = MutableStateFlow<Map<Int, Alarm>>(emptyMap())
+    var pause: CompletableDeferred<Unit>? = null
     private var nextId = 1
 
     override fun getAll(): Flow<List<Alarm>> =
         rows.map { it.values.sortedWith(compareBy({ alarm -> alarm.hour }, { alarm -> alarm.minute })) }
 
-    override suspend fun getEnabled(): List<Alarm> = rows.value.values.filter { it.enabled }
+    override suspend fun getEnabled(): List<Alarm> =
+        rows.value.values.filter { it.enabled }.also { pause?.await() }
 
     override suspend fun getById(id: Int): Alarm? = rows.value[id]
 
     override suspend fun insert(alarm: Alarm): Long {
         val id = nextId++
         rows.update { it + (id to alarm.copy(id = id)) }
+        pause?.await()
         return id.toLong()
     }
 
