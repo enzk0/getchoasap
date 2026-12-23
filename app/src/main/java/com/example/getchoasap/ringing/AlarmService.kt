@@ -36,7 +36,7 @@ class AlarmService : Service() {
         startForeground(NOTIFICATION_ID, notification(quiet = intent?.action != null))
         val ring = wakeUp.ring.value
         if (ring != null && intent?.action == ACTION_SNOOZE) scope.launch { wakeUp.snooze(ring) }
-        if (ring != null && soundJob == null) soundJob = scope.launch { playSound(rising = ring.isFirst) }
+        if (ring != null && soundJob == null) soundJob = scope.launch { playSound(ring) }
         if (giveUpJob == null) giveUpJob = scope.launch { giveUpInTime() }
         stopWhenWakeUpEnds(startId)
         return START_NOT_STICKY
@@ -49,12 +49,12 @@ class AlarmService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun playSound(rising: Boolean) {
+    private suspend fun playSound(ring: Ring) {
         val startedAt = SystemClock.elapsedRealtime()
-        fun volumeNow() = if (rising) risingVolume(SystemClock.elapsedRealtime() - startedAt) else 1f
+        fun volumeNow() = if (ring.isFirst) risingVolume(SystemClock.elapsedRealtime() - startedAt) else 1f
         var volume = volumeNow()
         sound.setVolume(volume)
-        sound.start()
+        sound.start(ring.alarm.ringtone)
         while (volume < 1f) {
             delay(250)
             volume = volumeNow()

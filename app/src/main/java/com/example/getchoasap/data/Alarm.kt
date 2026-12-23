@@ -18,6 +18,7 @@ data class Alarm(
     val days: Set<DayOfWeek> = emptySet(),
     @ColumnInfo(defaultValue = "MOTION")
     val challenge: ChallengeChoice = ChallengeChoice.MOTION,
+    val ringtone: String? = null,
 ) {
     init {
         require(hour in 0..23) { "hour must be 0..23, was $hour" }

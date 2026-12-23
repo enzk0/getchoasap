@@ -12,6 +12,11 @@ class AlarmSoundTest {
     private val startVolumes = mutableMapOf<String, Float>()
 
     private val sound = AlarmSound(
+        playChosen = { ringtone, volume, onFailed ->
+            failNow[ringtone] = onFailed
+            startVolumes[ringtone] = volume
+            play(ringtone)
+        },
         playDefault = { type, volume, onFailed ->
             val name = if (type == RingtoneManager.TYPE_ALARM) "alarm" else "ringtone"
             failNow[name] = onFailed
@@ -135,5 +140,35 @@ class AlarmSoundTest {
         sound.stop()
         failNow.getValue("alarm")()
         assertEquals(listOf("try alarm", "stop alarm"), log)
+    }
+
+    @Test
+    fun theChosenRingtoneComesFirst() {
+        sound.setVolume(0.2f)
+        sound.start("song")
+        assertEquals(listOf("try song"), log)
+        assertEquals(0.2f, startVolumes["song"])
+    }
+
+    @Test
+    fun aMissingRingtoneIsReplacedByTheDefaultAlarmSound() {
+        missing.add("song")
+        sound.start("song")
+        assertEquals(listOf("try song", "try alarm"), log)
+    }
+
+    @Test
+    fun aRingtoneThatBreaksWhilePlayingIsReplacedToo() {
+        sound.start("song")
+        failNow.getValue("song")()
+        assertEquals(listOf("try song", "stop song", "try alarm"), log)
+    }
+
+    @Test
+    fun theNextStartCanUseAnotherRingtone() {
+        sound.start("song")
+        sound.stop()
+        sound.start()
+        assertEquals(listOf("try song", "stop song", "try alarm"), log)
     }
 }
