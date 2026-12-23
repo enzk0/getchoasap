@@ -12,13 +12,17 @@ class AndroidAlarmClock(context: Context) : AlarmClock {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun set(id: Int, triggerAtMillis: Long) {
-        val pending = ringIntent(id)
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, pending), pending)
+        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, openAppIntent()), ringIntent(id))
     }
 
     override fun cancel(id: Int) {
         manager.cancel(ringIntent(id))
     }
+
+    private fun openAppIntent(): PendingIntent? =
+        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
+            PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE)
+        }
 
     private fun ringIntent(id: Int): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).putExtra(AlarmReceiver.EXTRA_ALARM_ID, id)
