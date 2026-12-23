@@ -97,6 +97,8 @@ fun AlarmDialog(
                     singleLine = true
                 )
                 DayPicker(selected = draft.days, onChange = { onEdit(draft.copy(days = it)) })
+                ChallengePicker(selected = draft.challenge, onChange = { onEdit(draft.copy(challenge = it)) })
+                RingtonePicker(selected = draft.ringtone, onChange = { onEdit(draft.copy(ringtone = it)) })
             }
         }
     )
