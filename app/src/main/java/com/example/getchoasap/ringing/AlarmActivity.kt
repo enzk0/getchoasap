@@ -4,84 +4,84 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.motion.MotionCheck
 import com.example.getchoasap.motion.MotionState
-import com.example.getchoasap.motion.UnavailableReason
 import com.example.getchoasap.theme.GetchoasapTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class AlarmActivity : ComponentActivity() {
+    private val wakeUp by lazy { getchoasapApp.wakeUp }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
-        val wakeUp = getchoasapApp.wakeUp
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycleScope.launch {
-            wakeUp.alarm.first { alarm -> alarm == null }
+            wakeUp.ring.first { ring -> ring == null }
             finish()
         }
         setContent {
             BackHandler {}
             GetchoasapTheme {
-                var motion by remember { mutableStateOf<MotionState>(MotionState.Measuring(0f)) }
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    Column(modifier = Modifier.fillMaxSize().padding(32.dp)) {
-                        Text(
-                            "Getcho ASAP!"
-                        )
-                        when (val state = motion) {
-                            is MotionState.Measuring -> LinearProgressIndicator(
-                                progress = { state.progress },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            is MotionState.Unavailable -> Text(messageFor(state.reason))
-                        }
-                        MotionCheck(
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            onState = { state ->
-                                motion = state
-                                if (state is MotionState.Measuring) wakeUp.progress(state.progress)
-                            }
-                        )
-                        Button(onClick = { wakeUp.stop() }) { Text("Stop") }
-                    }
-                }
+                val ring by wakeUp.ring.collectAsState()
+                ring?.let { current -> key(current) { Challenge(current) } }
             }
         }
     }
 
-    private fun messageFor(reason: UnavailableReason): String {
-        val problem = when (reason) {
-            UnavailableReason.NO_PERMISSION -> "Camera permission is off."
-            UnavailableReason.NO_FRONT_CAMERA -> "No front camera found."
-            UnavailableReason.CAMERA_FAILED -> "The camera can't start."
-            UnavailableReason.DETECTION_FAILING -> "Movement detection isn't working."
-        }
-        return "$problem Use the Stop button."
+    override fun onStart() {
+        super.onStart()
+        wakeUp.ring.value?.screenShown(SystemClock.elapsedRealtime())
+    }
+
+    override fun onStop() {
+        wakeUp.ring.value?.screenHidden(SystemClock.elapsedRealtime())
+        super.onStop()
+    }
+
+    @Composable
+    private fun Challenge(ring: Ring) {
+        val started by ring.challengeStarted.collectAsState()
+        var motion by remember { mutableStateOf<MotionState>(MotionState.Measuring(0f)) }
+        ChallengeScreen(
+            started = started,
+            motion = motion,
+            secondsUntilStop = secondsUntilStop(ring),
+            onStartChallenge = { ring.startChallenge(SystemClock.elapsedRealtime()) },
+            onStop = { wakeUp.stop() },
+            motionCheck = { modifier ->
+                MotionCheck(
+                    modifier = modifier,
+                    onState = { state ->
+                        motion = state
+                        if (state is MotionState.Measuring) wakeUp.progress(ring, state.progress)
+                    }
+                )
+            }
+        )
     }
 
     companion object {
@@ -89,4 +89,17 @@ class AlarmActivity : ComponentActivity() {
             Intent(context, AlarmActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
     }
+}
+
+@Composable
+private fun secondsUntilStop(ring: Ring): Int {
+    fun secondsNow() = ((ring.untilStop(SystemClock.elapsedRealtime()) + 999) / 1000).toInt()
+    var seconds by remember { mutableIntStateOf(secondsNow()) }
+    LaunchedEffect(Unit) {
+        while (seconds > 0) {
+            delay(200)
+            seconds = secondsNow()
+        }
+    }
+    return seconds
 }

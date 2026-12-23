@@ -7,18 +7,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class WakeUp {
-    private val _alarm = MutableStateFlow<Alarm?>(null)
-    val alarm: StateFlow<Alarm?> = _alarm.asStateFlow()
+    private val _ring = MutableStateFlow<Ring?>(null)
+    val ring: StateFlow<Ring?> = _ring.asStateFlow()
 
     fun start(alarm: Alarm) {
-        _alarm.update { current -> current ?: alarm }
+        _ring.update { current -> current ?: Ring(alarm) }
     }
 
-    fun progress(progress: Float) {
-        if (progress >= 1f) stop()
+    fun progress(ring: Ring, progress: Float) {
+        if (progress >= 1f) _ring.compareAndSet(ring, null)
     }
 
     fun stop() {
-        _alarm.value = null
+        _ring.value = null
     }
 }

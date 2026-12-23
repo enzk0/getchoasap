@@ -46,7 +46,7 @@ fun AskForPermissions() {
         val missing = neededPermissions.filter {
             ContextCompat.checkSelfPermission(activity, it) != PackageManager.PERMISSION_GRANTED
         }
-        val nothingRinging = activity.getchoasapApp.wakeUp.alarm.value == null
+        val nothingRinging = activity.getchoasapApp.wakeUp.ring.value == null
         if (missing.isNotEmpty() && nothingRinging) launcher.launch(missing.toTypedArray())
     }
 

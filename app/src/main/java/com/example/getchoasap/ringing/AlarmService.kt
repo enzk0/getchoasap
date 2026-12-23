@@ -67,7 +67,7 @@ class AlarmService : Service() {
     private fun stopWhenWakeUpEnds(startId: Int) {
         waitForEnd?.cancel()
         waitForEnd = scope.launch {
-            wakeUp.alarm.first { alarm -> alarm == null }
+            wakeUp.ring.first { ring -> ring == null }
             stopSelf(startId)
         }
     }
