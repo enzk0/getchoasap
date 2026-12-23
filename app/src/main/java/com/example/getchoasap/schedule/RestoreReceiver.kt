@@ -9,9 +9,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class BootReceiver : BroadcastReceiver() {
+class RestoreReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Log.d("Boot", "boot")
+        Log.d("Alarm", "restore after ${intent.action}")
 
         val repository = (context.applicationContext as GetchoasapApp).alarmRepository
         val result = goAsync()

@@ -15,6 +15,12 @@ class AlarmViewModel(application: Application) : AndroidViewModel(application) {
     val alarms = repository.alarms
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    init {
+        viewModelScope.launch {
+            repository.restoreAll()
+        }
+    }
+
     fun save(alarm: Alarm) {
         viewModelScope.launch {
             repository.save(alarm)

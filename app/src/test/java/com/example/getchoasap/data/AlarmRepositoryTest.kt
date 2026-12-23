@@ -15,7 +15,8 @@ class AlarmRepositoryTest {
     private val dao = TestAlarmDao()
     private val clock = TestAlarmClock()
     private var now = LocalDateTime.of(2026, 12, 14, 6, 59)
-    private val repository = AlarmRepository(dao, clock) { ZonedDateTime.of(now, ZoneOffset.UTC) }
+    private var zone = ZoneOffset.UTC
+    private val repository = AlarmRepository(dao, clock) { ZonedDateTime.of(now, zone) }
 
     private fun millis(time: LocalDateTime) = time.toInstant(ZoneOffset.UTC).toEpochMilli()
 
@@ -96,5 +97,27 @@ class AlarmRepositoryTest {
         repository.restoreAll()
 
         assertEquals(setOf(1), clock.scheduled.keys)
+    }
+
+    @Test
+    fun restoreAllAfterZoneChangeKeepsTheLocalTime() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        now = LocalDateTime.of(2026, 12, 14, 5, 0)
+        zone = ZoneOffset.ofHours(8)
+
+        repository.restoreAll()
+
+        val sevenInNewZone = LocalDateTime.of(2026, 12, 14, 7, 0).toInstant(zone).toEpochMilli()
+        assertEquals(mapOf(1 to sevenInNewZone), clock.scheduled)
+    }
+
+    @Test
+    fun restoreAllAfterClockMovesPastTheAlarmUsesTomorrow() = runBlocking {
+        repository.save(Alarm(hour = 7, minute = 0))
+        now = LocalDateTime.of(2026, 12, 14, 9, 0)
+
+        repository.restoreAll()
+
+        assertEquals(millis(LocalDateTime.of(2026, 12, 15, 7, 0)), clock.scheduled[1])
     }
 }
