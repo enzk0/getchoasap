@@ -1,4 +1,4 @@
-package com.example.getchoasap.ui.theme
+package com.example.getchoasap.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

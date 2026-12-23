@@ -35,7 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.getchoasap.ui.theme.GetchoasapTheme
+import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 

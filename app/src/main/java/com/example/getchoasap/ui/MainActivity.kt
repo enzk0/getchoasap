@@ -51,7 +51,7 @@ import com.example.getchoasap.R
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.ringing.AlarmService
-import com.example.getchoasap.ui.theme.GetchoasapTheme
+import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalTime

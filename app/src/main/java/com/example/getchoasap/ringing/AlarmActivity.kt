@@ -27,7 +27,7 @@ import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.motion.MotionCheck
 import com.example.getchoasap.motion.MotionState
 import com.example.getchoasap.motion.UnavailableReason
-import com.example.getchoasap.ui.theme.GetchoasapTheme
+import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
