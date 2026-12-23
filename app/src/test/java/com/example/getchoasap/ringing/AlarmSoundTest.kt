@@ -8,10 +8,13 @@ import java.io.IOException
 class AlarmSoundTest {
     private val log = mutableListOf<String>()
     private val missing = mutableSetOf<String>()
+    private val failNow = mutableMapOf<String, () -> Unit>()
 
     private val sound = AlarmSound(
-        playDefault = { type ->
-            play(if (type == RingtoneManager.TYPE_ALARM) "alarm" else "ringtone")
+        playDefault = { type, onFailed ->
+            val name = if (type == RingtoneManager.TYPE_ALARM) "alarm" else "ringtone"
+            failNow[name] = onFailed
+            play(name)
         },
         playBeep = { play("beep") }
     )
@@ -66,5 +69,31 @@ class AlarmSoundTest {
         sound.stop()
         sound.start()
         assertEquals(listOf("try alarm", "stop alarm", "try alarm"), log)
+    }
+
+    @Test
+    fun aSoundThatFailsWhilePlayingIsReplacedByTheNext() {
+        sound.start()
+        failNow.getValue("alarm")()
+        assertEquals(listOf("try alarm", "stop alarm", "try ringtone"), log)
+    }
+
+    @Test
+    fun theBeepTakesOverWhenBothDefaultSoundsFailWhilePlaying() {
+        sound.start()
+        failNow.getValue("alarm")()
+        failNow.getValue("ringtone")()
+        assertEquals(
+            listOf("try alarm", "stop alarm", "try ringtone", "stop ringtone", "try beep"),
+            log
+        )
+    }
+
+    @Test
+    fun stopEndsTheReplacementSound() {
+        sound.start()
+        failNow.getValue("alarm")()
+        sound.stop()
+        assertEquals(listOf("try alarm", "stop alarm", "try ringtone", "stop ringtone"), log)
     }
 }

@@ -9,26 +9,38 @@ import android.media.ToneGenerator
 import android.util.Log
 
 class AlarmSound(
-    private val playDefault: (type: Int) -> () -> Unit,
-    private val playBeep: () -> () -> Unit
+    playDefault: (type: Int, onFailed: () -> Unit) -> () -> Unit,
+    playBeep: () -> () -> Unit
 ) {
     constructor(context: Context) : this(
-        playDefault = { type -> loopDefaultSound(context, type) },
+        playDefault = { type, onFailed -> loopDefaultSound(context, type, onFailed) },
         playBeep = ::loopBeep
     )
 
+    private val sounds = listOf<(onFailed: () -> Unit) -> () -> Unit>(
+        { onFailed -> playDefault(RingtoneManager.TYPE_ALARM, onFailed) },
+        { onFailed -> playDefault(RingtoneManager.TYPE_RINGTONE, onFailed) },
+        { playBeep() }
+    )
     private var stopPlaying: (() -> Unit)? = null
 
     fun start() {
-        if (stopPlaying != null) return
-        stopPlaying = tryToPlay { playDefault(RingtoneManager.TYPE_ALARM) }
-            ?: tryToPlay { playDefault(RingtoneManager.TYPE_RINGTONE) }
-            ?: tryToPlay(playBeep)
+        if (stopPlaying == null) playFrom(0)
     }
 
     fun stop() {
         stopPlaying?.invoke()
         stopPlaying = null
+    }
+
+    private fun playFrom(index: Int) {
+        val play = sounds.getOrNull(index) ?: return
+        val playNext = {
+            stop()
+            playFrom(index + 1)
+        }
+        stopPlaying = tryToPlay { play(playNext) }
+        if (stopPlaying == null) playFrom(index + 1)
     }
 
     private fun tryToPlay(play: () -> () -> Unit): (() -> Unit)? =
@@ -39,7 +51,7 @@ class AlarmSound(
         }
 }
 
-private fun loopDefaultSound(context: Context, type: Int): () -> Unit {
+private fun loopDefaultSound(context: Context, type: Int, onFailed: () -> Unit): () -> Unit {
     val player = MediaPlayer()
     try {
         player.setAudioAttributes(
@@ -47,6 +59,11 @@ private fun loopDefaultSound(context: Context, type: Int): () -> Unit {
         )
         player.setDataSource(context, RingtoneManager.getDefaultUri(type))
         player.isLooping = true
+        player.setOnErrorListener { _, what, extra ->
+            Log.w("Alarm", "default sound of type $type stopped playing: $what, $extra")
+            onFailed()
+            true
+        }
         player.prepare()
         player.start()
     } catch (e: Exception) {
