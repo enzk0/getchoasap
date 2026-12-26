@@ -129,15 +129,17 @@ private fun StopwatchTab() {
 private fun TimerTab() {
     val viewModel: TimerViewModel = viewModel(factory = TimerViewModel.Factory)
     val timers by viewModel.all.collectAsState()
-    TimerScreen(
-        timers = timers,
-        now = LocalContext.current.getchoasapApp.phoneTime::now,
-        onAdd = viewModel::add,
-        onStart = viewModel::start,
-        onPause = viewModel::pause,
-        onReset = viewModel::reset,
-        onDelete = viewModel::delete
-    )
+    timers?.let { current ->
+        TimerScreen(
+            timers = current,
+            now = LocalContext.current.getchoasapApp.phoneTime::now,
+            onAdd = viewModel::add,
+            onStart = viewModel::start,
+            onPause = viewModel::pause,
+            onReset = viewModel::reset,
+            onDelete = viewModel::delete
+        )
+    }
 }
 
 @Composable

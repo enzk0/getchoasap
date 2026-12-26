@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class TimerViewModel(private val timers: Timers) : ViewModel() {
-    val all: StateFlow<List<Timer>> = timers.timers
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val all: StateFlow<List<Timer>?> = timers.timers
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun add(lengthMs: Long, label: String?) = change { add(lengthMs, label) }
 
