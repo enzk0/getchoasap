@@ -34,7 +34,9 @@ import java.time.DayOfWeek
 @Composable
 fun AlarmDialog(
     draft: Alarm,
+    copyingRingtone: Boolean,
     onEdit: (Alarm) -> Unit,
+    onCopyRingtone: (suspend () -> String?) -> Unit,
     onClose: () -> Unit,
     onSave: (hour: Int, minute: Int) -> Unit,
     onDelete: (Alarm) -> Unit
@@ -73,7 +75,10 @@ fun AlarmDialog(
                 TextButton(onClick = onClose) {
                     Text("Cancel")
                 }
-                Button(onClick = { onSave(timePickerState.hour, timePickerState.minute) }) {
+                Button(
+                    onClick = { onSave(timePickerState.hour, timePickerState.minute) },
+                    enabled = !copyingRingtone
+                ) {
                     Text("OK")
                 }
             }
@@ -89,7 +94,12 @@ fun AlarmDialog(
                 )
                 DayPicker(selected = draft.days, onChange = { onEdit(draft.copy(days = it)) })
                 ChallengePicker(selected = draft.challenge, onChange = { onEdit(draft.copy(challenge = it)) })
-                RingtonePicker(selected = draft.ringtone, onChange = { onEdit(draft.copy(ringtone = it)) })
+                RingtonePicker(
+                    selected = draft.ringtone,
+                    copying = copyingRingtone,
+                    onChange = { onEdit(draft.copy(ringtone = it)) },
+                    onCopy = onCopyRingtone
+                )
             }
         }
     )

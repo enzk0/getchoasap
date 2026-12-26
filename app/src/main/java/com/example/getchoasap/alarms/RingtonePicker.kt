@@ -23,8 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,19 +36,20 @@ import com.example.getchoasap.sound.AlarmSound
 import com.example.getchoasap.sound.OwnRingtones
 import java.io.File
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val DEFAULT_NAME = "Default"
 private const val NOT_AVAILABLE = "Not available"
 
 @Composable
-fun RingtonePicker(selected: String?, onChange: (String?) -> Unit) {
+fun RingtonePicker(
+    selected: String?,
+    copying: Boolean,
+    onChange: (String?) -> Unit,
+    onCopy: (suspend () -> String?) -> Unit
+) {
     val context = LocalContext.current
     var menuOpen by remember { mutableStateOf(false) }
-    var copying by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val currentOnChange by rememberUpdatedState(onChange)
     val name by produceState(DEFAULT_NAME, selected) {
         value = if (selected == null) DEFAULT_NAME else withContext(Dispatchers.IO) { nameOf(context, selected.toUri()) }
     }
@@ -63,23 +62,12 @@ fun RingtonePicker(selected: String?, onChange: (String?) -> Unit) {
         }
     }
     val ownFiles = rememberLauncherForActivityResult(StartActivityForResult()) { result ->
-        result.data?.data?.let { file ->
-            scope.launch {
-                copying = true
-                val copy = withContext(Dispatchers.IO) { copyOf(context, file) }
-                copying = false
-                if (copy != null) {
-                    currentOnChange(copy.toUri().toString())
-                } else {
-                    Toast.makeText(context, "This file can't be used", Toast.LENGTH_LONG).show()
-                }
-            }
-        }
+        result.data?.data?.let { file -> onCopy { copyOrTell(context.applicationContext, file) } }
     }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.weight(1f)) {
-            TextButton(onClick = { menuOpen = true }) {
+            TextButton(onClick = { menuOpen = true }, enabled = !copying) {
                 Text("Ringtone: ${if (copying) "copying…" else name}", maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -149,6 +137,12 @@ private fun nameOf(context: Context, sound: Uri): String =
     } catch (e: Exception) {
         NOT_AVAILABLE
     }
+
+private suspend fun copyOrTell(context: Context, file: Uri): String? {
+    val copy = withContext(Dispatchers.IO) { copyOf(context, file) }
+    if (copy == null) Toast.makeText(context, "This file can't be used", Toast.LENGTH_LONG).show()
+    return copy?.toUri()?.toString()
+}
 
 private fun copyOf(context: Context, file: Uri): File? =
     try {

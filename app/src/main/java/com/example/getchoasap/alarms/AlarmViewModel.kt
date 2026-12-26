@@ -12,6 +12,7 @@ import com.example.getchoasap.GetchoasapApp
 import com.example.getchoasap.data.alarm.Alarm
 import com.example.getchoasap.data.alarm.AlarmRepository
 import com.example.getchoasap.data.wakeup.Streak
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -30,6 +31,11 @@ class AlarmViewModel(
     var draft by mutableStateOf<Alarm?>(null)
         private set
 
+    var copyingRingtone by mutableStateOf(false)
+        private set
+
+    private var copyJob: Job? = null
+
     init {
         viewModelScope.launch {
             onOpened()
@@ -41,7 +47,18 @@ class AlarmViewModel(
     }
 
     fun closeEditor() {
+        copyJob?.cancel()
+        copyingRingtone = false
         draft = null
+    }
+
+    fun copyRingtone(copy: suspend () -> String?) {
+        copyingRingtone = true
+        copyJob = viewModelScope.launch {
+            val ringtone = copy()
+            copyingRingtone = false
+            if (ringtone != null) draft = draft?.copy(ringtone = ringtone)
+        }
     }
 
     fun saveDraft(hour: Int, minute: Int) {

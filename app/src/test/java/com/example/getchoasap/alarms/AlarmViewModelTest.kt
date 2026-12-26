@@ -5,6 +5,7 @@ import com.example.getchoasap.data.TestAlarmDao
 import com.example.getchoasap.data.alarm.Alarm
 import com.example.getchoasap.data.alarm.AlarmRepository
 import com.example.getchoasap.data.wakeup.Streak
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -14,7 +15,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.DayOfWeek
@@ -84,6 +87,31 @@ class AlarmViewModelTest {
         viewModel.saveDraft(hour = 7, minute = 0)
 
         assertNull(dao.rows.value.values.single().label)
+    }
+
+    @Test
+    fun aCopiedRingtoneGoesIntoTheDraftWhenItIsReady() {
+        val copy = CompletableDeferred<String?>()
+        viewModel.edit(Alarm(hour = 7))
+        viewModel.copyRingtone { copy.await() }
+        assertTrue(viewModel.copyingRingtone)
+        copy.complete("own.mp3")
+
+        assertFalse(viewModel.copyingRingtone)
+        assertEquals("own.mp3", viewModel.draft?.ringtone)
+    }
+
+    @Test
+    fun aCopyForAClosedEditorDoesNotReachTheNextAlarm() {
+        val copy = CompletableDeferred<String?>()
+        viewModel.edit(Alarm(hour = 7))
+        viewModel.copyRingtone { copy.await() }
+        viewModel.closeEditor()
+        viewModel.edit(Alarm(hour = 8))
+        copy.complete("own.mp3")
+
+        assertFalse(viewModel.copyingRingtone)
+        assertNull(viewModel.draft?.ringtone)
     }
 
     @Test

@@ -117,7 +117,9 @@ fun AlarmListScreen(
     alarms: List<Alarm>,
     streak: Streak,
     draft: Alarm?,
+    copyingRingtone: Boolean,
     onEdit: (Alarm) -> Unit,
+    onCopyRingtone: (suspend () -> String?) -> Unit,
     onClose: () -> Unit,
     onSaveDraft: (hour: Int, minute: Int) -> Unit,
     onSave: (Alarm) -> Unit,
@@ -127,7 +129,9 @@ fun AlarmListScreen(
     if (draft != null) {
         AlarmDialog(
             draft = draft,
+            copyingRingtone = copyingRingtone,
             onEdit = onEdit,
+            onCopyRingtone = onCopyRingtone,
             onClose = onClose,
             onSave = onSaveDraft,
             onDelete = onDelete
@@ -172,7 +176,9 @@ private fun AlarmListScreenPreview() {
             ),
             streak = Streak(days = 4, charges = 1),
             draft = null,
+            copyingRingtone = false,
             onEdit = {},
+            onCopyRingtone = {},
             onClose = {},
             onSaveDraft = { _, _ -> },
             onSave = {},
