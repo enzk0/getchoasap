@@ -95,6 +95,7 @@ class TimerService : Service() {
             .apply {
                 if (!waiting) {
                     setFullScreenIntent(openScreen, true)
+                    setDeleteIntent(stop)
                 }
             }
             .addAction(0, "Stop", stop)
