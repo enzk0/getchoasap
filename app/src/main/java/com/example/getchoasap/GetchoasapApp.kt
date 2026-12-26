@@ -10,6 +10,7 @@ import com.example.getchoasap.ringing.AndroidWakeUpNotices
 import com.example.getchoasap.schedule.AndroidAlarmClock
 import com.example.getchoasap.schedule.AndroidNextRingClock
 import com.example.getchoasap.sound.OwnRingtones
+import com.example.getchoasap.stopwatch.StopwatchRepository
 import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -29,6 +30,8 @@ class GetchoasapApp : Application() {
             notices = AndroidWakeUpNotices(this)
         )
     }
+    val phoneTime by lazy { PhoneTime(this) }
+    val stopwatchRepository by lazy { StopwatchRepository(database.stopwatchDao(), phoneTime::now) }
     val ownRingtones by lazy { OwnRingtones(noBackupFilesDir.resolve("ringtones")) }
 
     suspend fun restore() {

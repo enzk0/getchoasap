@@ -68,3 +68,13 @@ class TestWakeUpDao : WakeUpDao {
         history.add(entry)
     }
 }
+
+class TestStopwatchDao : StopwatchDao {
+    private val saved = MutableStateFlow<Stopwatch?>(null)
+
+    override fun get(): Flow<Stopwatch?> = saved
+
+    override suspend fun save(stopwatch: Stopwatch) {
+        saved.value = stopwatch
+    }
+}
