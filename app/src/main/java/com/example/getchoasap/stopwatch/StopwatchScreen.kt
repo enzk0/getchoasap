@@ -1,6 +1,5 @@
 package com.example.getchoasap.stopwatch
 
-import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
@@ -33,6 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.getchoasap.data.Lap
+import com.example.getchoasap.data.Moment
+import com.example.getchoasap.data.PausableCount
+import com.example.getchoasap.data.Stopwatch
 import com.example.getchoasap.theme.GetchoasapTheme
 
 private const val DIGIT_WIDTH = 0.74f
@@ -41,6 +44,7 @@ private const val SEPARATOR_WIDTH = 0.32f
 @Composable
 fun StopwatchScreen(
     stopwatch: Stopwatch,
+    now: () -> Moment,
     onStart: () -> Unit,
     onPause: () -> Unit,
     onLap: () -> Unit,
@@ -51,7 +55,7 @@ fun StopwatchScreen(
         modifier = modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        RunningTime(stopwatch, Modifier.padding(vertical = 24.dp))
+        RunningTime(stopwatch, now, Modifier.padding(vertical = 24.dp))
         LazyColumn(modifier = Modifier.weight(1f).widthIn(max = 420.dp)) {
             items(stopwatch.laps.asReversed(), key = { it.number }) { lap -> LapRow(lap) }
         }
@@ -67,15 +71,15 @@ fun StopwatchScreen(
 }
 
 @Composable
-private fun RunningTime(stopwatch: Stopwatch, modifier: Modifier = Modifier) {
-    var nowMs by remember(stopwatch) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+private fun RunningTime(stopwatch: Stopwatch, now: () -> Moment, modifier: Modifier = Modifier) {
+    var moment by remember(stopwatch) { mutableStateOf(now()) }
 
     LaunchedEffect(stopwatch) {
         while (stopwatch.isRunning) {
-            withFrameMillis { nowMs = SystemClock.elapsedRealtime() }
+            withFrameMillis { moment = now() }
         }
     }
-    SteadyText(stopwatchTextOf(stopwatch.elapsed(nowMs)), modifier)
+    SteadyText(stopwatchTextOf(stopwatch.elapsed(moment)), modifier)
 }
 
 @Composable
@@ -152,7 +156,8 @@ private fun StopwatchButtons(
 private fun StopwatchScreenPreview() {
     GetchoasapTheme {
         StopwatchScreen(
-            stopwatch = Stopwatch().start(0).lap(61_230).lap(118_900).pause(125_470),
+            stopwatch = Stopwatch(count = PausableCount(125_470), lapEnds = listOf(61_230, 118_900)),
+            now = { Moment(0, 0, 0) },
             onStart = {},
             onPause = {},
             onLap = {},

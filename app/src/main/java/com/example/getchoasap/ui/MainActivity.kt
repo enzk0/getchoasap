@@ -32,6 +32,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,14 +100,18 @@ private fun AlarmTab(viewModel: AlarmViewModel) {
 
 @Composable
 private fun StopwatchTab() {
-    val viewModel: StopwatchViewModel = viewModel()
-    StopwatchScreen(
-        stopwatch = viewModel.stopwatch,
-        onStart = viewModel::start,
-        onPause = viewModel::pause,
-        onLap = viewModel::lap,
-        onReset = viewModel::reset
-    )
+    val viewModel: StopwatchViewModel = viewModel(factory = StopwatchViewModel.Factory)
+    val stopwatch by viewModel.stopwatch.collectAsState()
+    stopwatch?.let { current ->
+        StopwatchScreen(
+            stopwatch = current,
+            now = LocalContext.current.getchoasapApp.phoneTime::now,
+            onStart = viewModel::start,
+            onPause = viewModel::pause,
+            onLap = viewModel::lap,
+            onReset = viewModel::reset
+        )
+    }
 }
 
 @Composable

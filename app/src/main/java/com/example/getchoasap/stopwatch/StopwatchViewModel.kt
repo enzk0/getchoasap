@@ -1,28 +1,39 @@
 package com.example.getchoasap.stopwatch
 
-import android.os.SystemClock
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.getchoasap.GetchoasapApp
+import com.example.getchoasap.data.Stopwatch
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class StopwatchViewModel : ViewModel() {
-    var stopwatch by mutableStateOf(Stopwatch())
-        private set
+class StopwatchViewModel(private val repository: StopwatchRepository) : ViewModel() {
+    val stopwatch: StateFlow<Stopwatch?> = repository.stopwatch
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    fun start() {
-        stopwatch = stopwatch.start(SystemClock.elapsedRealtime())
+    fun start() = change { start() }
+
+    fun pause() = change { pause() }
+
+    fun lap() = change { lap() }
+
+    fun reset() = change { reset() }
+
+    private fun change(work: suspend StopwatchRepository.() -> Unit) {
+        viewModelScope.launch { repository.work() }
     }
 
-    fun pause() {
-        stopwatch = stopwatch.pause(SystemClock.elapsedRealtime())
-    }
-
-    fun lap() {
-        stopwatch = stopwatch.lap(SystemClock.elapsedRealtime())
-    }
-
-    fun reset() {
-        stopwatch = Stopwatch()
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as GetchoasapApp
+                StopwatchViewModel(app.stopwatchRepository)
+            }
+        }
     }
 }
