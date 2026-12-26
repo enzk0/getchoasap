@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.example.getchoasap.NotificationIds
 import com.example.getchoasap.R
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.sound.AlarmSound
@@ -36,7 +37,7 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, notification(quiet = intent?.action != null))
+        startForeground(NotificationIds.ALARM_RINGS, notification(quiet = intent?.action != null))
         val ring = wakeUp.ring.value
         if (ring != null && intent?.action == ACTION_SNOOZE) scope.launch { wakeUp.snooze(ring) }
         if (ring != null && soundJob == null) soundJob = scope.launch { playSound(ring) }
@@ -114,7 +115,6 @@ class AlarmService : Service() {
         private const val ACTION_SNOOZE = "SNOOZE"
         private const val CHANNEL_ID = "ringing"
         private const val OLD_CHANNEL_ID = "alarm"
-        private const val NOTIFICATION_ID = 1
 
         private fun intent(context: Context) = Intent(context, AlarmService::class.java)
 

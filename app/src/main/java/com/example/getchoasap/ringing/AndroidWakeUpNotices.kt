@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
+import com.example.getchoasap.NotificationIds
 import com.example.getchoasap.R
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.openAppIntent
@@ -14,8 +15,6 @@ import java.util.Date
 
 private const val MISSED_CHANNEL_ID = "missed"
 private const val QUIET_CHANNEL_ID = "quiet"
-private const val MISSED_ID = 2
-private const val QUIET_ID = 3
 
 class AndroidWakeUpNotices(private val context: Context) : WakeUpNotices {
     private val manager = context.getSystemService(NotificationManager::class.java)
@@ -27,7 +26,7 @@ class AndroidWakeUpNotices(private val context: Context) : WakeUpNotices {
             context, 2, AlarmActivity.ringNowIntent(context), PendingIntent.FLAG_IMMUTABLE
         )
         manager.notify(
-            QUIET_ID,
+            NotificationIds.ALARM_SNOOZED,
             NotificationCompat.Builder(context, QUIET_CHANNEL_ID)
                 .setContentTitle("Rings again at $time")
                 .setContentText("Tap to do the challenge now")
@@ -39,14 +38,14 @@ class AndroidWakeUpNotices(private val context: Context) : WakeUpNotices {
     }
 
     override fun clear() {
-        manager.cancel(QUIET_ID)
+        manager.cancel(NotificationIds.ALARM_SNOOZED)
     }
 
     override fun missed(alarm: Alarm) {
         createChannel(MISSED_CHANNEL_ID, "Missed alarms", NotificationManager.IMPORTANCE_DEFAULT)
         val time = "${alarm.timeText} ${alarm.period}"
         manager.notify(
-            MISSED_ID,
+            NotificationIds.ALARM_MISSED,
             NotificationCompat.Builder(context, MISSED_CHANNEL_ID)
                 .setContentTitle("Missed alarm")
                 .setContentText(listOfNotNull(time, alarm.label).joinToString(", "))

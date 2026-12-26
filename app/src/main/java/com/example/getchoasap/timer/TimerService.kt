@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.example.getchoasap.NotificationIds
 import com.example.getchoasap.R
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.getchoasapApp
@@ -66,9 +67,9 @@ class TimerService : Service() {
 
     private fun show() {
         if (sounding.isEmpty()) {
-            startForeground(WAITING_ID, notification(waiting = true))
+            startForeground(NotificationIds.TIMER_WAITS, notification(waiting = true))
         } else {
-            startForeground(SOUNDING_ID, notification(waiting = false))
+            startForeground(NotificationIds.TIMER_SOUNDS, notification(waiting = false))
         }
     }
 
@@ -105,8 +106,6 @@ class TimerService : Service() {
     companion object {
         private const val ACTION_STOP = "STOP"
         private const val CHANNEL_ID = "timers"
-        private const val SOUNDING_ID = 4
-        private const val WAITING_ID = 5
 
         private fun intent(context: Context) = Intent(context, TimerService::class.java)
 
