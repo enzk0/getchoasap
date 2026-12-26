@@ -1,11 +1,8 @@
 package com.example.getchoasap.ui
 
-import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +43,7 @@ import com.example.getchoasap.R
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.Streak
 import com.example.getchoasap.getchoasapApp
+import com.example.getchoasap.useDarkSystemBars
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.stopwatch.StopwatchScreen
 import com.example.getchoasap.stopwatch.StopwatchViewModel
@@ -62,10 +60,7 @@ import java.time.LocalTime
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
+        useDarkSystemBars()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { getchoasapApp.timers.ringWhileOpen { TimerService.start(this@MainActivity) } }

@@ -2,15 +2,11 @@ package com.example.getchoasap.ringing
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.challenge.ChallengePanel
 import com.example.getchoasap.getchoasapApp
+import com.example.getchoasap.stayOnOverLockScreen
+import com.example.getchoasap.useDarkSystemBars
 import com.example.getchoasap.theme.GetchoasapTheme
 import com.example.getchoasap.wakeup.Ring
 import com.example.getchoasap.wakeup.WakeUp
@@ -34,11 +32,8 @@ class AlarmActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
-        )
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        useDarkSystemBars()
+        stayOnOverLockScreen()
         lifecycleScope.launch {
             val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
             if (savedInstanceState == null && intent.action == ACTION_RING_NOW && !fromHistory) {
