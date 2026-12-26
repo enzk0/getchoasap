@@ -6,11 +6,14 @@ import androidx.core.net.toUri
 import androidx.room.Room
 import com.example.getchoasap.data.AlarmDatabase
 import com.example.getchoasap.data.AlarmRepository
+import com.example.getchoasap.ringing.AlarmReceiver
 import com.example.getchoasap.ringing.AndroidWakeUpNotices
 import com.example.getchoasap.schedule.AndroidAlarmClock
 import com.example.getchoasap.schedule.AndroidNextRingClock
 import com.example.getchoasap.sound.OwnRingtones
 import com.example.getchoasap.stopwatch.StopwatchRepository
+import com.example.getchoasap.timer.TimerReceiver
+import com.example.getchoasap.timer.Timers
 import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -22,7 +25,9 @@ class GetchoasapApp : Application() {
             .fallbackToDestructiveMigrationFrom(true, 1)
             .build()
     }
-    val alarmRepository by lazy { AlarmRepository(database.alarmDao(), AndroidAlarmClock(this)) }
+    val alarmRepository by lazy {
+        AlarmRepository(database.alarmDao(), AndroidAlarmClock(this, AlarmReceiver::class.java))
+    }
     val wakeUp by lazy {
         WakeUp(
             dao = database.wakeUpDao(),
@@ -32,11 +37,15 @@ class GetchoasapApp : Application() {
     }
     val phoneTime by lazy { PhoneTime(this) }
     val stopwatchRepository by lazy { StopwatchRepository(database.stopwatchDao(), phoneTime::now) }
+    val timers by lazy {
+        Timers(database.timerDao(), AndroidAlarmClock(this, TimerReceiver::class.java), phoneTime::now)
+    }
     val ownRingtones by lazy { OwnRingtones(noBackupFilesDir.resolve("ringtones")) }
 
     suspend fun restore() {
         alarmRepository.restoreAll()
         wakeUp.restore()
+        timers.restore()
     }
 
     suspend fun deleteUnusedRingtones() = withContext(Dispatchers.IO) {

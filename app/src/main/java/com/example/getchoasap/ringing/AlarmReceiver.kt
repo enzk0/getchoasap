@@ -5,19 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.example.getchoasap.inBackground
+import com.example.getchoasap.schedule.AndroidAlarmClock
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val alarmId = intent.getIntExtra(EXTRA_ALARM_ID, -1)
+        val alarmId = intent.getIntExtra(AndroidAlarmClock.EXTRA_ID, -1)
         inBackground(context) { app ->
             app.alarmRepository.rang(alarmId)?.let { alarm ->
                 Log.d("Alarm", "ring ${alarm.id}")
                 ringWith(context) { start(alarm) }
             }
         }
-    }
-
-    companion object {
-        const val EXTRA_ALARM_ID = "alarmId"
     }
 }
