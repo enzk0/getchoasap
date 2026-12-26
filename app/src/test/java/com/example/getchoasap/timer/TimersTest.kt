@@ -4,7 +4,12 @@ import com.example.getchoasap.data.Moment
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.data.TestAlarmClock
 import com.example.getchoasap.data.TestTimerDao
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,9 +20,10 @@ class TimersTest {
     private val dao = TestTimerDao()
     private val clock = TestAlarmClock()
     private var now = Moment(elapsedMs = 500_000, wallMs = 1_000_000_000, bootCount = 1)
+    private val alarmRings = MutableStateFlow(false)
     private val timers = newProcess()
 
-    private fun newProcess() = Timers(dao, clock) { now }
+    private fun newProcess() = Timers(dao, clock, alarmRings) { now }
 
     private fun timePasses(ms: Long) {
         now = now.copy(elapsedMs = now.elapsedMs + ms, wallMs = now.wallMs + ms)
@@ -138,14 +144,64 @@ class TimersTest {
         assertEquals(mapOf(1 to now.wallMs + 4 * MINUTE), clock.scheduled)
     }
 
-    @Test
-    fun aTimerNobodyStopsGoesQuietAndStaysFinished() = runTest {
+    private suspend fun TestScope.ringOneTimer() {
         timers.add(5 * MINUTE)
         timePasses(5 * MINUTE)
         timers.rang(1)
-        timers.beQuiet()
+        backgroundScope.launch { timers.goQuietInTime() }
+        runCurrent()
+    }
+
+    private suspend fun soundingIds() = timers.sounding.first().map { it.id }
+
+    @Test
+    fun aTimerNobodyStopsGoesQuietAndStaysFinished() = runTest {
+        ringOneTimer()
+        advanceTimeBy(5 * MINUTE - 1)
+        assertEquals(listOf(1), soundingIds())
+        advanceTimeBy(2)
         assertEquals(emptyList<Int>(), ringingIds())
         assertEquals(0L, timer(1).remaining(now))
+    }
+
+    @Test
+    fun aTimerWaitsSilentlyForAnAlarmHoweverLongItRings() = runTest {
+        alarmRings.value = true
+        ringOneTimer()
+        advanceTimeBy(30 * MINUTE)
+        assertEquals(emptyList<Int>(), soundingIds())
+        assertEquals(listOf(1), ringingIds())
+        alarmRings.value = false
+        runCurrent()
+        assertEquals(listOf(1), soundingIds())
+        advanceTimeBy(5 * MINUTE + 1)
+        assertEquals(emptyList<Int>(), ringingIds())
+    }
+
+    @Test
+    fun aTimerInterruptedByAnAlarmSoundsAgainAfterwards() = runTest {
+        ringOneTimer()
+        advanceTimeBy(MINUTE)
+        alarmRings.value = true
+        advanceTimeBy(10 * MINUTE)
+        assertEquals(emptyList<Int>(), soundingIds())
+        alarmRings.value = false
+        runCurrent()
+        assertEquals(listOf(1), soundingIds())
+    }
+
+    @Test
+    fun aTimerThatJoinsLateStillGetsItsFullTime() = runTest {
+        timers.add(9 * MINUTE)
+        timers.add(5 * MINUTE)
+        timePasses(5 * MINUTE)
+        timers.rang(2)
+        backgroundScope.launch { timers.goQuietInTime() }
+        advanceTimeBy(4 * MINUTE)
+        timePasses(4 * MINUTE)
+        timers.rang(1)
+        advanceTimeBy(4 * MINUTE)
+        assertEquals(listOf(2, 1), soundingIds())
     }
 
     @Test

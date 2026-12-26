@@ -67,10 +67,10 @@ class MainActivity : ComponentActivity() {
         )
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(getchoasapApp.wakeUp.ring, getchoasapApp.timers.ringing) { ring, ringing ->
+                combine(getchoasapApp.wakeUp.ring, getchoasapApp.timers.sounding) { ring, sounding ->
                     when {
                         ring != null -> AlarmActivity.intent(this@MainActivity)
-                        ringing.isNotEmpty() -> TimerActivity.intent(this@MainActivity)
+                        sounding.isNotEmpty() -> TimerActivity.intent(this@MainActivity)
                         else -> null
                     }
                 }.collect { screen -> if (screen != null) startActivity(screen) }

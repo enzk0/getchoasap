@@ -11,36 +11,31 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.getchoasap.R
+import com.example.getchoasap.data.Timer
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.sound.AlarmSound
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-private const val RING_LENGTH_MS = 5 * 60_000L
 
 class TimerService : Service() {
     private val sound = AlarmSound(this)
     private val timers by lazy { getchoasapApp.timers }
-    private val wakeUp by lazy { getchoasapApp.wakeUp }
     private val scope = MainScope()
     private var soundJob: Job? = null
     private var waitForEnd: Job? = null
+    private var sounding = emptyList<Timer>()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(NOTIFICATION_ID, notification())
+        show()
         if (intent?.action == ACTION_STOP) scope.launch { timers.stopRinging() }
         if (soundJob == null) {
-            soundJob = scope.launch { playUnlessAlarmRings() }
-            scope.launch { goQuietInTime() }
+            soundJob = scope.launch { playWhenAllowed() }
+            scope.launch { timers.goQuietInTime() }
         }
         stopWhenQuiet(startId)
         return START_NOT_STICKY
@@ -53,18 +48,11 @@ class TimerService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun playUnlessAlarmRings() {
-        combine(timers.ringing, wakeUp.ring) { ringing, alarm -> ringing.isNotEmpty() && alarm == null }
-            .distinctUntilChanged()
-            .collect { play -> if (play) sound.start() else sound.stop() }
-    }
-
-    private suspend fun goQuietInTime() {
-        timers.ringing.collectLatest { ringing ->
-            if (ringing.isNotEmpty()) {
-                delay(RING_LENGTH_MS)
-                timers.beQuiet()
-            }
+    private suspend fun playWhenAllowed() {
+        timers.sounding.collect { current ->
+            sounding = current
+            if (current.isNotEmpty()) sound.start() else sound.stop()
+            if (timers.ringing.value.isNotEmpty()) show()
         }
     }
 
@@ -76,7 +64,15 @@ class TimerService : Service() {
         }
     }
 
-    private fun notification(): Notification {
+    private fun show() {
+        if (sounding.isEmpty()) {
+            startForeground(WAITING_ID, notification(waiting = true))
+        } else {
+            startForeground(SOUNDING_ID, notification(waiting = false))
+        }
+    }
+
+    private fun notification(waiting: Boolean): Notification {
         val channel = NotificationChannel(CHANNEL_ID, "Timers", NotificationManager.IMPORTANCE_HIGH)
         channel.setSound(null, null)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -95,7 +91,12 @@ class TimerService : Service() {
             .setContentIntent(openScreen)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .apply { if (wakeUp.ring.value == null) setFullScreenIntent(openScreen, true) }
+            .setSilent(waiting)
+            .apply {
+                if (!waiting) {
+                    setFullScreenIntent(openScreen, true)
+                }
+            }
             .addAction(0, "Stop", stop)
             .build()
     }
@@ -103,7 +104,8 @@ class TimerService : Service() {
     companion object {
         private const val ACTION_STOP = "STOP"
         private const val CHANNEL_ID = "timers"
-        private const val NOTIFICATION_ID = 4
+        private const val SOUNDING_ID = 4
+        private const val WAITING_ID = 5
 
         private fun intent(context: Context) = Intent(context, TimerService::class.java)
 

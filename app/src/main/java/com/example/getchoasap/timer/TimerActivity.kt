@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.getchoasapApp
+import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -47,7 +48,8 @@ class TimerActivity : ComponentActivity() {
         )
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycleScope.launch {
-            timers.ringing.first { it.isEmpty() }
+            timers.sounding.first { it.isEmpty() }
+            if (getchoasapApp.wakeUp.ring.value != null) startActivity(AlarmActivity.intent(this@TimerActivity))
             finish()
         }
         setContent {

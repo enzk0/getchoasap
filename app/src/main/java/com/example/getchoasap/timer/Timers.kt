@@ -5,10 +5,14 @@ import com.example.getchoasap.data.Moment
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.data.TimerDao
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
@@ -16,15 +20,20 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val EARLY_MS = 1_000L
+private const val RING_LENGTH_MS = 5 * 60_000L
 
 class Timers(
     private val dao: TimerDao,
     private val clock: AlarmClock,
+    alarmRings: Flow<Boolean>,
     private val now: () -> Moment
 ) {
     val timers: Flow<List<Timer>> = dao.getAll()
     private val _ringing = MutableStateFlow<List<Timer>>(emptyList())
     val ringing: StateFlow<List<Timer>> = _ringing.asStateFlow()
+    val sounding: Flow<List<Timer>> =
+        combine(ringing, alarmRings) { timers, alarmRings -> if (alarmRings) emptyList() else timers }
+            .distinctUntilChanged()
     private val oneAtATime = Mutex()
 
     suspend fun add(lengthMs: Long, label: String? = null) = change { now ->
@@ -58,6 +67,13 @@ class Timers(
 
     suspend fun restore() = change { now ->
         for (timer in timers.first()) sync(timer, now)
+    }
+
+    suspend fun goQuietInTime() = sounding.collectLatest { timers ->
+        if (timers.isNotEmpty()) {
+            delay(RING_LENGTH_MS)
+            for (timer in timers) silence(timer.id)
+        }
     }
 
     fun beQuiet() {

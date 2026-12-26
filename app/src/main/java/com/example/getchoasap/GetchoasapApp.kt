@@ -17,6 +17,7 @@ import com.example.getchoasap.timer.Timers
 import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class GetchoasapApp : Application() {
@@ -38,7 +39,12 @@ class GetchoasapApp : Application() {
     val phoneTime by lazy { PhoneTime(this) }
     val stopwatchRepository by lazy { StopwatchRepository(database.stopwatchDao(), phoneTime::now) }
     val timers by lazy {
-        Timers(database.timerDao(), AndroidAlarmClock(this, TimerReceiver::class.java), phoneTime::now)
+        Timers(
+            dao = database.timerDao(),
+            clock = AndroidAlarmClock(this, TimerReceiver::class.java),
+            alarmRings = wakeUp.ring.map { ring -> ring != null },
+            now = phoneTime::now
+        )
     }
     val ownRingtones by lazy { OwnRingtones(noBackupFilesDir.resolve("ringtones")) }
 
