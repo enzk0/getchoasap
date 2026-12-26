@@ -12,6 +12,8 @@ import com.example.getchoasap.schedule.AndroidAlarmClock
 import com.example.getchoasap.schedule.AndroidNextRingClock
 import com.example.getchoasap.sound.OwnRingtones
 import com.example.getchoasap.stopwatch.StopwatchRepository
+import com.example.getchoasap.system.PhoneTime
+import com.example.getchoasap.system.StayAwake
 import com.example.getchoasap.timer.TimerReceiver
 import com.example.getchoasap.timer.Timers
 import com.example.getchoasap.wakeup.WakeUp

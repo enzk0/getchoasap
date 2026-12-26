@@ -1,4 +1,4 @@
-package com.example.getchoasap
+package com.example.getchoasap.system
 
 object NotificationIds {
     const val ALARM_RINGS = 1

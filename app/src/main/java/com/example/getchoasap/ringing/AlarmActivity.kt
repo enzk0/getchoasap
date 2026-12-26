@@ -18,9 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.challenge.ChallengePanel
 import com.example.getchoasap.getchoasapApp
-import com.example.getchoasap.stayOnOverLockScreen
+import com.example.getchoasap.system.stayOnOverLockScreen
+import com.example.getchoasap.system.useDarkSystemBars
 import com.example.getchoasap.theme.GetchoasapTheme
-import com.example.getchoasap.useDarkSystemBars
 import com.example.getchoasap.wakeup.Ring
 import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.delay

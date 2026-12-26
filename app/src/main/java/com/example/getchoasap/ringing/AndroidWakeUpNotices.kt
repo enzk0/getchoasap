@@ -6,10 +6,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
-import com.example.getchoasap.NotificationIds
 import com.example.getchoasap.R
 import com.example.getchoasap.data.alarm.Alarm
-import com.example.getchoasap.openAppIntent
+import com.example.getchoasap.system.NotificationIds
+import com.example.getchoasap.system.openAppIntent
 import com.example.getchoasap.wakeup.WakeUpNotices
 import java.util.Date
 

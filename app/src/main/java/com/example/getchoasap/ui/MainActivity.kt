@@ -17,12 +17,12 @@ import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.stopwatch.StopwatchScreen
 import com.example.getchoasap.stopwatch.StopwatchViewModel
+import com.example.getchoasap.system.useDarkSystemBars
 import com.example.getchoasap.theme.GetchoasapTheme
 import com.example.getchoasap.timer.TimerActivity
 import com.example.getchoasap.timer.TimerScreen
 import com.example.getchoasap.timer.TimerService
 import com.example.getchoasap.timer.TimerViewModel
-import com.example.getchoasap.useDarkSystemBars
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
