@@ -26,7 +26,7 @@ jobs:
 
       - run: chmod +x gradlew
 
-      - run: ./gradlew assembleDebug testDebugUnitTest
+      - run: ./gradlew assembleDebug assembleRelease testDebugUnitTest
 
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
