@@ -7,6 +7,6 @@ import com.example.getchoasap.system.inBackground
 
 class NextRingReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        inBackground(context) { ringWith(context) { ringAgain() } }
+        inBackground(context) { startRinging(context) { ringAgain() } }
     }
 }

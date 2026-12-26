@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class TimerViewModel(private val timers: Timers) : ViewModel() {
+class TimerViewModel(private val timers: TimerRepository) : ViewModel() {
     val all: StateFlow<List<Timer>?> = timers.timers
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -26,7 +26,7 @@ class TimerViewModel(private val timers: Timers) : ViewModel() {
 
     fun delete(timer: Timer) = change { delete(timer.id) }
 
-    private fun change(work: suspend Timers.() -> Unit) {
+    private fun change(work: suspend TimerRepository.() -> Unit) {
         viewModelScope.launch { timers.work() }
     }
 
@@ -34,7 +34,7 @@ class TimerViewModel(private val timers: Timers) : ViewModel() {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as GetchoasapApp
-                TimerViewModel(app.timers)
+                TimerViewModel(app.timerRepository)
             }
         }
     }

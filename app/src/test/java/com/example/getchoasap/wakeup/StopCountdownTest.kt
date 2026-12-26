@@ -3,8 +3,8 @@ package com.example.getchoasap.wakeup
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class StopWaitTest {
-    private val wait = StopWait()
+class StopCountdownTest {
+    private val wait = StopCountdown()
 
     @Test
     fun itStandsAtThirtySecondsUntilItBegins() {

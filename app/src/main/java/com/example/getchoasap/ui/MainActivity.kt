@@ -19,7 +19,7 @@ import com.example.getchoasap.stopwatch.StopwatchScreen
 import com.example.getchoasap.stopwatch.StopwatchViewModel
 import com.example.getchoasap.system.useDarkSystemBars
 import com.example.getchoasap.theme.GetchoasapTheme
-import com.example.getchoasap.timer.TimerActivity
+import com.example.getchoasap.timer.TimesUpActivity
 import com.example.getchoasap.timer.TimerScreen
 import com.example.getchoasap.timer.TimerService
 import com.example.getchoasap.timer.TimerViewModel
@@ -32,11 +32,11 @@ class MainActivity : ComponentActivity() {
         useDarkSystemBars()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { getchoasapApp.timers.ringWhileOpen { TimerService.start(this@MainActivity) } }
-                combine(getchoasapApp.wakeUp.ring, getchoasapApp.timers.sounding) { ring, sounding ->
+                launch { getchoasapApp.timerRepository.ringWhileOpen { TimerService.start(this@MainActivity) } }
+                combine(getchoasapApp.wakeUp.ring, getchoasapApp.timerRepository.sounding) { ring, sounding ->
                     when {
                         ring != null -> AlarmActivity.intent(this@MainActivity)
-                        sounding.isNotEmpty() -> TimerActivity.intent(this@MainActivity)
+                        sounding.isNotEmpty() -> TimesUpActivity.intent(this@MainActivity)
                         else -> null
                     }
                 }.collect { screen -> if (screen != null) startActivity(screen) }

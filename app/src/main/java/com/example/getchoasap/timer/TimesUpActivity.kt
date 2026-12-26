@@ -35,8 +35,8 @@ import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class TimerActivity : ComponentActivity() {
-    private val timers by lazy { getchoasapApp.timers }
+class TimesUpActivity : ComponentActivity() {
+    private val timers by lazy { getchoasapApp.timerRepository }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +44,7 @@ class TimerActivity : ComponentActivity() {
         stayOnOverLockScreen()
         lifecycleScope.launch {
             timers.sounding.first { it.isEmpty() }
-            if (getchoasapApp.wakeUp.ring.value != null) startActivity(AlarmActivity.intent(this@TimerActivity))
+            if (getchoasapApp.wakeUp.ring.value != null) startActivity(AlarmActivity.intent(this@TimesUpActivity))
             finish()
         }
         setContent {
@@ -58,7 +58,7 @@ class TimerActivity : ComponentActivity() {
 
     companion object {
         fun intent(context: Context): Intent =
-            Intent(context, TimerActivity::class.java)
+            Intent(context, TimesUpActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
     }
 }

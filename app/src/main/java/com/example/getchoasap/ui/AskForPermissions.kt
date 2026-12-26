@@ -52,7 +52,7 @@ fun AskForPermissions() {
         activity.rememberAnswered()
         val missing = neededPermissions.filterNot { activity.isGranted(it) }
         val app = activity.getchoasapApp
-        val nothingRinging = app.wakeUp.ring.value == null && app.timers.ringing.value.isEmpty()
+        val nothingRinging = app.wakeUp.ring.value == null && app.timerRepository.ringing.value.isEmpty()
         if (missing.isNotEmpty() && nothingRinging) launcher.launch(missing.toTypedArray())
     }
 

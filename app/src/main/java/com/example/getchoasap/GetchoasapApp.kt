@@ -15,7 +15,7 @@ import com.example.getchoasap.stopwatch.StopwatchRepository
 import com.example.getchoasap.system.PhoneTime
 import com.example.getchoasap.system.StayAwake
 import com.example.getchoasap.timer.TimerReceiver
-import com.example.getchoasap.timer.Timers
+import com.example.getchoasap.timer.TimerRepository
 import com.example.getchoasap.wakeup.WakeUp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -41,8 +41,8 @@ class GetchoasapApp : Application() {
     val stayAwake by lazy { StayAwake(this) }
     val phoneTime by lazy { PhoneTime(this) }
     val stopwatchRepository by lazy { StopwatchRepository(database.stopwatchDao(), phoneTime::now) }
-    val timers by lazy {
-        Timers(
+    val timerRepository by lazy {
+        TimerRepository(
             dao = database.timerDao(),
             clock = AndroidAlarmClock(this, TimerReceiver::class.java),
             alarmRings = wakeUp.ring.map { ring -> ring != null },
@@ -54,7 +54,7 @@ class GetchoasapApp : Application() {
     suspend fun restore() {
         alarmRepository.restoreAll()
         wakeUp.restore()
-        timers.restore()
+        timerRepository.restore()
     }
 
     suspend fun deleteUnusedRingtones() = withContext(Dispatchers.IO) {

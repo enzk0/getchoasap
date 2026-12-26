@@ -37,7 +37,7 @@ class AlarmActivity : ComponentActivity() {
         lifecycleScope.launch {
             val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
             if (savedInstanceState == null && intent.action == ACTION_RING_NOW && !fromHistory) {
-                ringWith(this@AlarmActivity, quietly = true) { ringNow() }
+                startRinging(this@AlarmActivity, quietly = true) { ringNow() }
             }
             wakeUp.ring.first { ring -> ring == null }
             finish()

@@ -16,14 +16,14 @@ import org.junit.Test
 
 private const val MINUTE = 60_000L
 
-class TimersTest {
+class TimerRepositoryTest {
     private val dao = TestTimerDao()
     private val clock = TestAlarmClock()
     private var now = Moment(elapsedMs = 500_000, wallMs = 1_000_000_000, bootCount = 1)
     private val alarmRings = MutableStateFlow(false)
     private val timers = newProcess()
 
-    private fun newProcess() = Timers(dao, clock, alarmRings) { now }
+    private fun newProcess() = TimerRepository(dao, clock, alarmRings) { now }
 
     private fun timePasses(ms: Long) {
         now = now.copy(elapsedMs = now.elapsedMs + ms, wallMs = now.wallMs + ms)

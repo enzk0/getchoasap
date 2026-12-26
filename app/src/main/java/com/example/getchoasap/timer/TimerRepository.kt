@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 private const val EARLY_MS = 1_000L
 private const val RING_LENGTH_MS = 5 * 60_000L
 
-class Timers(
+class TimerRepository(
     private val dao: TimerDao,
     private val clock: AlarmClock,
     alarmRings: Flow<Boolean>,

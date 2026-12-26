@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 
 class TimerService : Service() {
     private val sound = AlarmSound(this)
-    private val timers by lazy { getchoasapApp.timers }
+    private val timers by lazy { getchoasapApp.timerRepository }
     private val scope = MainScope()
     private var soundJob: Job? = null
     private var waitForEnd: Job? = null
@@ -79,7 +79,7 @@ class TimerService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
 
         val openScreen = PendingIntent.getActivity(
-            this, 3, TimerActivity.intent(this), PendingIntent.FLAG_IMMUTABLE
+            this, 3, TimesUpActivity.intent(this), PendingIntent.FLAG_IMMUTABLE
         )
         val stop = PendingIntent.getService(
             this, 0, intent(this).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE

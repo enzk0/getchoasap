@@ -10,8 +10,8 @@ class TimerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val timerId = intent.getIntExtra(AndroidAlarmClock.EXTRA_ID, -1)
         inBackground(context) { app ->
-            app.timers.rang(timerId)
-            if (app.timers.ringing.value.isNotEmpty()) TimerService.start(context)
+            app.timerRepository.rang(timerId)
+            if (app.timerRepository.ringing.value.isNotEmpty()) TimerService.start(context)
         }
     }
 }

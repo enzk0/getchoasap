@@ -13,7 +13,7 @@ class AlarmReceiver : BroadcastReceiver() {
         inBackground(context) { app ->
             app.alarmRepository.rang(alarmId)?.let { alarm ->
                 Log.d("Alarm", "ring ${alarm.id}")
-                ringWith(context) { start(alarm) }
+                startRinging(context) { start(alarm) }
             }
         }
     }

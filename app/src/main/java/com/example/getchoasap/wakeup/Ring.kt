@@ -22,7 +22,7 @@ class Ring(
     private val random: Random = Random.Default
 ) {
     val isFirst: Boolean = snoozesUsed == 0
-    private val wait = StopWait()
+    private val wait = StopCountdown()
     private var endsMs = startedMs + RING_LENGTH_MS
     var challengeUnavailable = false
         private set
