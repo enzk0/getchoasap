@@ -1,4 +1,4 @@
-package com.example.getchoasap.ui
+package com.example.getchoasap.alarms
 
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter

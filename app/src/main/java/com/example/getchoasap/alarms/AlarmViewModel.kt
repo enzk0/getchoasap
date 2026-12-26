@@ -1,4 +1,4 @@
-package com.example.getchoasap.ui
+package com.example.getchoasap.alarms
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

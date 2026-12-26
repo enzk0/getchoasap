@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.getchoasapApp
-import com.example.getchoasap.stayOnOverLockScreen
-import com.example.getchoasap.useDarkSystemBars
 import com.example.getchoasap.ringing.AlarmActivity
+import com.example.getchoasap.stayOnOverLockScreen
 import com.example.getchoasap.theme.GetchoasapTheme
+import com.example.getchoasap.useDarkSystemBars
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 

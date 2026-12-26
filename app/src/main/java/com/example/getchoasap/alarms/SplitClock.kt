@@ -1,4 +1,4 @@
-package com.example.getchoasap.ui
+package com.example.getchoasap.alarms
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

@@ -1,4 +1,4 @@
-package com.example.getchoasap.ui
+package com.example.getchoasap.alarms
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

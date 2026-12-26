@@ -1,4 +1,4 @@
-package com.example.getchoasap.ui
+package com.example.getchoasap.alarms
 
 import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.AlarmRepository
