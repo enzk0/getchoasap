@@ -2,13 +2,16 @@ package com.example.getchoasap.schedule
 
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.example.getchoasap.data.AlarmClock
 import com.example.getchoasap.openAppIntent
-import com.example.getchoasap.ringing.AlarmReceiver
 
-class AndroidAlarmClock(context: Context) : AlarmClock {
+class AndroidAlarmClock(
+    context: Context,
+    private val receiver: Class<out BroadcastReceiver>
+) : AlarmClock {
     private val context = context.applicationContext
     private val manager = context.getSystemService(AlarmManager::class.java)
 
@@ -21,10 +24,14 @@ class AndroidAlarmClock(context: Context) : AlarmClock {
     }
 
     private fun ringIntent(id: Int): PendingIntent {
-        val intent = Intent(context, AlarmReceiver::class.java).putExtra(AlarmReceiver.EXTRA_ALARM_ID, id)
+        val intent = Intent(context, receiver).putExtra(EXTRA_ID, id)
         return PendingIntent.getBroadcast(
             context, id, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    companion object {
+        const val EXTRA_ID = "alarmId"
     }
 }

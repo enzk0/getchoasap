@@ -10,19 +10,23 @@ import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
 @Database(
-    entities = [Alarm::class, HistoryEntry::class, SavedWakeUp::class],
-    version = 6,
+    entities = [Alarm::class, HistoryEntry::class, SavedWakeUp::class, Stopwatch::class, Timer::class],
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
-        AutoMigration(from = 5, to = 6)
+        AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8)
     ]
 )
 @TypeConverters(Converters::class)
 abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun wakeUpDao(): WakeUpDao
+    abstract fun stopwatchDao(): StopwatchDao
+    abstract fun timerDao(): TimerDao
 }
 
 class Converters {
@@ -44,4 +48,10 @@ class Converters {
 
     @TypeConverter
     fun toZonedDateTime(text: String): ZonedDateTime = ZonedDateTime.parse(text)
+
+    @TypeConverter
+    fun fromTimes(times: List<Long>): String = times.joinToString(",")
+
+    @TypeConverter
+    fun toTimes(text: String): List<Long> = if (text.isEmpty()) emptyList() else text.split(",").map { it.toLong() }
 }

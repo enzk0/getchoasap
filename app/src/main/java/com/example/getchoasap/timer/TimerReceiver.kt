@@ -1,0 +1,17 @@
+package com.example.getchoasap.timer
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.example.getchoasap.inBackground
+import com.example.getchoasap.schedule.AndroidAlarmClock
+
+class TimerReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val timerId = intent.getIntExtra(AndroidAlarmClock.EXTRA_ID, -1)
+        inBackground(context) { app ->
+            app.timers.rang(timerId)
+            if (app.timers.ringing.value.isNotEmpty()) TimerService.start(context)
+        }
+    }
+}

@@ -68,3 +68,36 @@ class TestWakeUpDao : WakeUpDao {
         history.add(entry)
     }
 }
+
+class TestStopwatchDao : StopwatchDao {
+    private val saved = MutableStateFlow<Stopwatch?>(null)
+
+    override fun get(): Flow<Stopwatch?> = saved
+
+    override suspend fun save(stopwatch: Stopwatch) {
+        saved.value = stopwatch
+    }
+}
+
+class TestTimerDao : TimerDao {
+    private val rows = MutableStateFlow<Map<Int, Timer>>(emptyMap())
+    private var nextId = 1
+
+    override fun getAll(): Flow<List<Timer>> = rows.map { it.values.sortedBy { timer -> timer.id } }
+
+    override suspend fun getById(id: Int): Timer? = rows.value[id]
+
+    override suspend fun insert(timer: Timer): Long {
+        val id = nextId++
+        rows.update { it + (id to timer.copy(id = id)) }
+        return id.toLong()
+    }
+
+    override suspend fun update(timer: Timer) {
+        rows.update { it + (timer.id to timer) }
+    }
+
+    override suspend fun delete(timer: Timer) {
+        rows.update { it - timer.id }
+    }
+}

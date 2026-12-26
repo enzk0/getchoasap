@@ -39,6 +39,9 @@
             android:name=".ringing.NextRingReceiver"
             android:exported="false" />
         <receiver
+            android:name=".timer.TimerReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".schedule.RestoreReceiver"
             android:exported="true">
             <intent-filter>
@@ -49,6 +52,10 @@
         </receiver>
         <service
             android:name=".ringing.AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".timer.TimerService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <activity
