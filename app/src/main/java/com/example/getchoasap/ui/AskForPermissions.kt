@@ -25,6 +25,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.getchoasap.getchoasapApp
+import com.example.getchoasap.schedule.canBookAlarms
 
 private const val ANSWERED = "answered"
 
@@ -43,12 +44,12 @@ fun AskForPermissions() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
         val answered = activity.rememberAnswered()
-        blocked = results.filterValues { granted -> !granted }.keys
+        blocked = activity.blockedAlarms() + results.filterValues { granted -> !granted }.keys
             .filter { it in answered && !activity.shouldShowRequestPermissionRationale(it) }
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        blocked = emptyList()
+        blocked = activity.blockedAlarms()
         activity.rememberAnswered()
         val missing = neededPermissions.filterNot { activity.isGranted(it) }
         val app = activity.getchoasapApp
@@ -72,6 +73,9 @@ fun AskForPermissions() {
         )
     }
 }
+
+private fun Activity.blockedAlarms(): List<String> =
+    if (canBookAlarms()) emptyList() else listOf(Manifest.permission.SCHEDULE_EXACT_ALARM)
 
 private fun Activity.isGranted(permission: String): Boolean =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
@@ -97,5 +101,6 @@ private fun BlockedPermissionsDialog(blocked: List<String>, onOpenSettings: () -
 
 private fun reasonFor(permission: String): String = when (permission) {
     Manifest.permission.CAMERA -> "Camera: needed to see you move, so you can end the alarm."
+    Manifest.permission.SCHEDULE_EXACT_ALARM -> "Alarms & reminders: without it no alarm or timer can ring."
     else -> "Notifications: needed to show the alarm when it rings."
 }

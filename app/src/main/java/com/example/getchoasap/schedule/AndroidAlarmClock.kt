@@ -6,7 +6,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.example.getchoasap.data.alarm.AlarmClock
-import com.example.getchoasap.system.openAppIntent
 
 class AndroidAlarmClock(
     context: Context,
@@ -16,7 +15,7 @@ class AndroidAlarmClock(
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun set(id: Int, triggerAtMillis: Long) {
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, openAppIntent(context)), ringIntent(id))
+        context.bookAlarm(triggerAtMillis, ringIntent(id))
     }
 
     override fun cancel(id: Int) {

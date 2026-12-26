@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.example.getchoasap.ringing.NextRingReceiver
-import com.example.getchoasap.system.openAppIntent
 import com.example.getchoasap.wakeup.NextRingClock
 
 class AndroidNextRingClock(context: Context) : NextRingClock {
@@ -13,7 +12,7 @@ class AndroidNextRingClock(context: Context) : NextRingClock {
     private val manager = context.getSystemService(AlarmManager::class.java)
 
     override fun set(triggerAtMillis: Long) {
-        manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAtMillis, openAppIntent(context)), ringIntent())
+        context.bookAlarm(triggerAtMillis, ringIntent())
     }
 
     override fun cancel() {
