@@ -81,8 +81,12 @@ class WakeUp(
     }
 
     suspend fun ringAgain() = changes.run {
+        val current = ring.value
         val saved = dao.get()
-        if (saved?.nextRingAt != null && nowMs() >= saved.nextRingAt - EARLY_MS) continueRinging(saved)
+        when {
+            current != null && current.untilGiveUp(elapsedMs()) > 0 -> saveRinging(current)
+            saved?.nextRingAt != null && nowMs() >= saved.nextRingAt - EARLY_MS -> continueRinging(saved)
+        }
     }
 
     suspend fun ringNow() = changes.run {
@@ -90,7 +94,8 @@ class WakeUp(
     }
 
     suspend fun restore() = changes.run {
-        if (ring.value == null) unfinished()?.let { saved -> beQuiet(saved) }
+        val current = ring.value
+        if (current != null) saveRinging(current) else unfinished()?.let { saved -> beQuiet(saved) }
     }
 
     fun interrupt() {

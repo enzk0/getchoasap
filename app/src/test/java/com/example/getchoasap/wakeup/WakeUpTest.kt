@@ -575,6 +575,22 @@ class WakeUpTest {
         assertEquals(ChallengeType.MATH, crashAndRingAgain().challenge.value)
     }
 
+    @Test
+    fun aClockSetForwardDuringARingDoesNotStartTheNextOneEarly() = runTest {
+        wakeUp.start(seven)
+        now = now.plusHours(3)
+        wakeUp.ringAgain()
+        assertEquals(0, wakeUp.ring.value!!.snoozesUsed)
+        assertEquals(minutesFromStart(190), nextRing.bookedAt)
+    }
+
+    @Test
+    fun aClockSetBackDuringARingMovesTheNextOne() = runTest {
+        wakeUp.start(seven)
+        now = now.minusHours(1)
+        wakeUp.restore()
+        assertEquals(minutesFromStart(-50), nextRing.bookedAt)
+    }
 }
 
 class TestNextRingClock : NextRingClock {
