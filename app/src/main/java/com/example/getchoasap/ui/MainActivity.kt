@@ -50,6 +50,10 @@ import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.stopwatch.StopwatchScreen
 import com.example.getchoasap.stopwatch.StopwatchViewModel
 import com.example.getchoasap.theme.GetchoasapTheme
+import com.example.getchoasap.timer.TimerActivity
+import com.example.getchoasap.timer.TimerScreen
+import com.example.getchoasap.timer.TimerViewModel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalTime
@@ -63,9 +67,13 @@ class MainActivity : ComponentActivity() {
         )
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                getchoasapApp.wakeUp.ring.collect { ring ->
-                    if (ring != null) startActivity(AlarmActivity.intent(this@MainActivity))
-                }
+                combine(getchoasapApp.wakeUp.ring, getchoasapApp.timers.ringing) { ring, ringing ->
+                    when {
+                        ring != null -> AlarmActivity.intent(this@MainActivity)
+                        ringing.isNotEmpty() -> TimerActivity.intent(this@MainActivity)
+                        else -> null
+                    }
+                }.collect { screen -> if (screen != null) startActivity(screen) }
             }
         }
         setContent {
@@ -76,6 +84,7 @@ class MainActivity : ComponentActivity() {
                     when (tab) {
                         MainTab.ALARM -> AlarmTab(alarmViewModel)
                         MainTab.STOPWATCH -> StopwatchTab()
+                        MainTab.TIMER -> TimerTab()
                     }
                 }
             }
@@ -112,6 +121,21 @@ private fun StopwatchTab() {
             onReset = viewModel::reset
         )
     }
+}
+
+@Composable
+private fun TimerTab() {
+    val viewModel: TimerViewModel = viewModel(factory = TimerViewModel.Factory)
+    val timers by viewModel.all.collectAsState()
+    TimerScreen(
+        timers = timers,
+        now = LocalContext.current.getchoasapApp.phoneTime::now,
+        onAdd = viewModel::add,
+        onStart = viewModel::start,
+        onPause = viewModel::pause,
+        onReset = viewModel::reset,
+        onDelete = viewModel::delete
+    )
 }
 
 @Composable

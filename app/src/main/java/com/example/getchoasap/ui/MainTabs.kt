@@ -25,7 +25,8 @@ import com.example.getchoasap.R
 
 enum class MainTab(val title: String, @param:DrawableRes val icon: Int) {
     ALARM("Alarm", R.drawable.ic_alarm),
-    STOPWATCH("Stopwatch", R.drawable.ic_stopwatch)
+    STOPWATCH("Stopwatch", R.drawable.ic_stopwatch),
+    TIMER("Timer", R.drawable.ic_timer)
 }
 
 @Composable

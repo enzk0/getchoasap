@@ -12,7 +12,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.getchoasap.R
 import com.example.getchoasap.getchoasapApp
-import com.example.getchoasap.openAppIntent
 import com.example.getchoasap.sound.AlarmSound
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -82,6 +81,9 @@ class TimerService : Service() {
         channel.setSound(null, null)
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
 
+        val openScreen = PendingIntent.getActivity(
+            this, 3, TimerActivity.intent(this), PendingIntent.FLAG_IMMUTABLE
+        )
         val stop = PendingIntent.getService(
             this, 0, intent(this).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE
         )
@@ -90,8 +92,10 @@ class TimerService : Service() {
             .setContentText(timers.ringing.value.joinToString(", ") { it.name })
             .setSmallIcon(R.mipmap.ic_launcher)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setContentIntent(openAppIntent(this))
+            .setContentIntent(openScreen)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .apply { if (wakeUp.ring.value == null) setFullScreenIntent(openScreen, true) }
             .addAction(0, "Stop", stop)
             .build()
     }

@@ -54,6 +54,12 @@
             android:name=".ringing.AlarmService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <activity
+            android:name=".timer.TimerActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
         <service
             android:name=".timer.TimerService"
             android:exported="false"
