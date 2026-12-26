@@ -36,6 +36,7 @@ class GetchoasapApp : Application() {
             notices = AndroidWakeUpNotices(this)
         )
     }
+    val stayAwake by lazy { StayAwake(this) }
     val phoneTime by lazy { PhoneTime(this) }
     val stopwatchRepository by lazy { StopwatchRepository(database.stopwatchDao(), phoneTime::now) }
     val timers by lazy {

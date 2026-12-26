@@ -111,6 +111,7 @@ class TimerService : Service() {
         private fun intent(context: Context) = Intent(context, TimerService::class.java)
 
         fun start(context: Context) {
+            context.getchoasapApp.stayAwake.untilSoundStarts()
             ContextCompat.startForegroundService(context, intent(context))
         }
     }

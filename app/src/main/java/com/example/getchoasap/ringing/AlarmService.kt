@@ -120,6 +120,7 @@ class AlarmService : Service() {
 
         fun start(context: Context, quietly: Boolean = false) {
             val action = if (quietly) ACTION_SHOW_QUIETLY else null
+            context.getchoasapApp.stayAwake.untilSoundStarts()
             ContextCompat.startForegroundService(context, intent(context).setAction(action))
         }
     }
