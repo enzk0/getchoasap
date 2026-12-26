@@ -2,9 +2,9 @@ package com.example.getchoasap.timer
 
 import com.example.getchoasap.data.AlarmClock
 import com.example.getchoasap.data.Moment
+import com.example.getchoasap.data.OneAtATime
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.data.TimerDao
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,9 +15,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 private const val EARLY_MS = 1_000L
 private const val RING_LENGTH_MS = 5 * 60_000L
@@ -34,7 +31,7 @@ class Timers(
     val sounding: Flow<List<Timer>> =
         combine(ringing, alarmRings) { timers, alarmRings -> if (alarmRings) emptyList() else timers }
             .distinctUntilChanged()
-    private val oneAtATime = Mutex()
+    private val changes = OneAtATime()
 
     suspend fun add(lengthMs: Long, label: String? = null) = change { now ->
         val timer = Timer(lengthMs = lengthMs, label = label).start(now)
@@ -107,8 +104,6 @@ class Timers(
 
     private suspend fun change(work: suspend (Moment) -> Unit) {
         val asked = now()
-        withContext(NonCancellable) {
-            oneAtATime.withLock { work(asked) }
-        }
+        changes.run { work(asked) }
     }
 }

@@ -1,10 +1,6 @@
 package com.example.getchoasap.data
 
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.time.ZonedDateTime
 
 class AlarmRepository(
@@ -13,16 +9,16 @@ class AlarmRepository(
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() },
 ) {
     val alarms: Flow<List<Alarm>> = dao.getAll()
-    private val oneAtATime = Mutex()
+    private val changes = OneAtATime()
 
-    suspend fun save(alarm: Alarm) = change { write(alarm) }
+    suspend fun save(alarm: Alarm) = changes.run { write(alarm) }
 
-    suspend fun delete(alarm: Alarm) = change {
+    suspend fun delete(alarm: Alarm) = changes.run {
         alarmClock.cancel(alarm.id)
         dao.delete(alarm)
     }
 
-    suspend fun rang(id: Int): Alarm? = change {
+    suspend fun rang(id: Int): Alarm? = changes.run {
         val alarm = dao.getById(id)?.takeIf { it.enabled }
         if (alarm != null) {
             if (alarm.days.isEmpty()) write(alarm.copy(enabled = false)) else sync(alarm)
@@ -30,14 +26,9 @@ class AlarmRepository(
         alarm
     }
 
-    suspend fun restoreAll() = change {
+    suspend fun restoreAll() = changes.run {
         dao.getEnabled().forEach { sync(it) }
     }
-
-    private suspend fun <T> change(work: suspend () -> T): T =
-        withContext(NonCancellable) {
-            oneAtATime.withLock { work() }
-        }
 
     private suspend fun write(alarm: Alarm) {
         val saved = if (alarm.id == 0) {

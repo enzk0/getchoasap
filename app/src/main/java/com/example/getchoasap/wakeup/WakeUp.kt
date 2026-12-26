@@ -6,22 +6,19 @@ import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.ChallengeType
 import com.example.getchoasap.data.Ending
 import com.example.getchoasap.data.HistoryEntry
+import com.example.getchoasap.data.OneAtATime
 import com.example.getchoasap.data.SavedWakeUp
 import com.example.getchoasap.data.Streak
 import com.example.getchoasap.data.WakeUpDao
 import com.example.getchoasap.data.streakOf
 import java.time.ZonedDateTime
 import kotlin.random.Random
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 
 private const val DEFAULT_SNOOZES = 2
 private const val SNOOZE_MS = 5 * 60_000L
@@ -38,9 +35,9 @@ class WakeUp(
     private val _ring = MutableStateFlow<Ring?>(null)
     val ring: StateFlow<Ring?> = _ring.asStateFlow()
     val streak: Flow<Streak> = dao.history().map { history -> streakOf(history) }
-    private val oneAtATime = Mutex()
+    private val changes = OneAtATime()
 
-    suspend fun start(alarm: Alarm) = change {
+    suspend fun start(alarm: Alarm) = changes.run {
         if (ring.value == null) {
             val saved = unfinished()
             if (saved != null) continueRinging(saved) else beginRing(alarm, now(), snoozesUsed = 0)
@@ -77,16 +74,16 @@ class WakeUp(
         }
     }
 
-    suspend fun ringAgain() = change {
+    suspend fun ringAgain() = changes.run {
         val saved = dao.get()
         if (saved?.nextRingAt != null && nowMs() >= saved.nextRingAt - EARLY_MS) continueRinging(saved)
     }
 
-    suspend fun ringNow() = change {
+    suspend fun ringNow() = changes.run {
         if (ring.value == null) unfinished()?.let { saved -> continueRinging(saved) }
     }
 
-    suspend fun restore() = change {
+    suspend fun restore() = changes.run {
         if (ring.value == null) unfinished()?.let { saved -> beQuiet(saved) }
     }
 
@@ -175,14 +172,8 @@ class WakeUp(
 
     private fun nowMs(): Long = now().toInstant().toEpochMilli()
 
-    private suspend fun changeIfCurrent(ring: Ring, work: suspend () -> Unit) = change {
+    private suspend fun changeIfCurrent(ring: Ring, work: suspend () -> Unit) = changes.run {
         if (_ring.value === ring) work()
-    }
-
-    private suspend fun change(work: suspend () -> Unit) {
-        withContext(NonCancellable) {
-            oneAtATime.withLock { work() }
-        }
     }
 }
 
