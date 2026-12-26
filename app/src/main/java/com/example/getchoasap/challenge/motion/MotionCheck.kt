@@ -21,12 +21,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.UnavailableReason
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+
+private const val NO_FRAMES_MS = 8_000L
 
 @Composable
 fun MotionCheck(modifier: Modifier = Modifier, onState: (ChallengeState) -> Unit) {
@@ -50,7 +56,13 @@ private fun CameraMotionCheck(modifier: Modifier, onState: (ChallengeState) -> U
     var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
     val currentOnState by rememberUpdatedState(onState)
-    val poseAnalyzer = remember { PoseAnalyzer { state -> currentOnState(state) } }
+    val reports = remember { MutableStateFlow(0) }
+    val poseAnalyzer = remember {
+        PoseAnalyzer { state ->
+            reports.value++
+            currentOnState(state)
+        }
+    }
     val analysis = remember {
         ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -75,7 +87,12 @@ private fun CameraMotionCheck(modifier: Modifier, onState: (ChallengeState) -> U
             if (cameraProvider.hasCamera(camera)) {
                 try {
                     cameraProvider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
-                    awaitCancellation()
+                    lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        reports.collectLatest {
+                            delay(NO_FRAMES_MS)
+                            currentOnState(ChallengeState.Unavailable(UnavailableReason.NO_FRAMES))
+                        }
+                    }
                 } finally {
                     cameraProvider.unbind(preview, analysis)
                 }

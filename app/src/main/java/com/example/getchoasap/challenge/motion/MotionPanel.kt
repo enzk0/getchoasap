@@ -41,6 +41,7 @@ private fun messageFor(reason: UnavailableReason): String {
         UnavailableReason.NO_PERMISSION -> "Camera permission is off."
         UnavailableReason.NO_FRONT_CAMERA -> "No front camera found."
         UnavailableReason.CAMERA_FAILED -> "The camera can't start."
+        UnavailableReason.NO_FRAMES -> "The camera shows nothing."
         UnavailableReason.DETECTION_FAILING -> "Movement detection isn't working."
     }
     return "$problem Do a different challenge to keep your streak."
