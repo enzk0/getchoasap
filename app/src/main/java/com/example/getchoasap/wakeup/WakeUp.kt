@@ -4,6 +4,7 @@ import android.os.SystemClock
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.data.OneAtATime
 import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.ChallengeChoice
 import com.example.getchoasap.data.alarm.ChallengeType
 import com.example.getchoasap.data.wakeup.Ending
 import com.example.getchoasap.data.wakeup.HistoryEntry
@@ -113,22 +114,18 @@ class WakeUp(
     }
 
     private suspend fun continueRinging(saved: SavedWakeUp) {
-        val fallback = if (saved.startedChallenge != null) ChallengeType.MATH else null
-        beginRing(saved.alarm, saved.firstRing, saved.snoozesUsed + 1, fallback)
+        val crashed = saved.startedChallenge != null
+        val alarm = if (crashed) saved.alarm.copy(challenge = ChallengeChoice.MATH) else saved.alarm
+        beginRing(alarm, saved.firstRing, saved.snoozesUsed + 1)
     }
 
-    private suspend fun beginRing(
-        alarm: Alarm,
-        firstRing: ZonedDateTime,
-        snoozesUsed: Int,
-        fallback: ChallengeType? = null
-    ) {
+    private suspend fun beginRing(alarm: Alarm, firstRing: ZonedDateTime, snoozesUsed: Int) {
         val ring = Ring(
             alarm = alarm,
             firstRing = firstRing,
             snoozesUsed = snoozesUsed,
             snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - snoozesUsed,
-            firstChallenge = fallback ?: alarm.challenge.type ?: ChallengeType.entries.random(random),
+            firstChallenge = alarm.challenge.type ?: ChallengeType.entries.random(random),
             startedMs = elapsedMs(),
             random = random
         )

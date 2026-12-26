@@ -216,7 +216,7 @@ class WakeUpTest {
         pass(10)
         wakeUp.ringAgain()
         val ring = wakeUp.ring.value!!
-        assertEquals(seven, ring.alarm)
+        assertEquals(seven.id, ring.alarm.id)
         assertEquals(1, ring.snoozesUsed)
         assertEquals(false, ring.challengeStarted.value)
         assertEquals(minutesFromStart(20), nextRing.bookedAt)
@@ -572,6 +572,17 @@ class WakeUpTest {
         wakeUp.start(seven)
         wakeUp.startChallenge(wakeUp.ring.value!!)
         newProcess().restore()
+        assertEquals(ChallengeType.MATH, crashAndRingAgain().challenge.value)
+    }
+
+    @Test
+    fun mathStaysForTheRestOfTheWakeUpAfterACrash() = runTest {
+        wakeUp.start(seven)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        pass(10)
+        val restarted = newProcess()
+        restarted.ringAgain()
+        restarted.snooze(restarted.ring.value!!)
         assertEquals(ChallengeType.MATH, crashAndRingAgain().challenge.value)
     }
 
