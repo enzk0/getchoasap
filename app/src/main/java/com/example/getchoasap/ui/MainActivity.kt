@@ -99,6 +99,7 @@ private fun AlarmTab(viewModel: AlarmViewModel) {
         draft = viewModel.draft,
         onEdit = viewModel::edit,
         onClose = viewModel::closeEditor,
+        onSaveDraft = viewModel::saveDraft,
         onSave = viewModel::save,
         onDelete = viewModel::delete
     )
@@ -220,6 +221,7 @@ fun AlarmScreen(
     draft: Alarm?,
     onEdit: (Alarm) -> Unit,
     onClose: () -> Unit,
+    onSaveDraft: (hour: Int, minute: Int) -> Unit,
     onSave: (Alarm) -> Unit,
     onDelete: (Alarm) -> Unit,
     modifier: Modifier = Modifier
@@ -229,7 +231,7 @@ fun AlarmScreen(
             draft = draft,
             onEdit = onEdit,
             onClose = onClose,
-            onSave = onSave,
+            onSave = onSaveDraft,
             onDelete = onDelete
         )
     }
@@ -274,6 +276,7 @@ fun AlarmScreenPreview() {
             draft = null,
             onEdit = {},
             onClose = {},
+            onSaveDraft = { _, _ -> },
             onSave = {},
             onDelete = {}
         )

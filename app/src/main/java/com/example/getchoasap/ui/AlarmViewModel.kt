@@ -44,8 +44,20 @@ class AlarmViewModel(
         draft = null
     }
 
-    fun save(alarm: Alarm) {
+    fun saveDraft(hour: Int, minute: Int) {
+        val edited = draft ?: return
+        save(
+            edited.copy(
+                hour = hour,
+                minute = minute,
+                label = edited.label?.trim()?.ifEmpty { null },
+                enabled = true
+            )
+        )
         closeEditor()
+    }
+
+    fun save(alarm: Alarm) {
         viewModelScope.launch {
             repository.save(alarm)
         }

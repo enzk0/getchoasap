@@ -36,7 +36,7 @@ fun AlarmDialog(
     draft: Alarm,
     onEdit: (Alarm) -> Unit,
     onClose: () -> Unit,
-    onSave: (Alarm) -> Unit,
+    onSave: (hour: Int, minute: Int) -> Unit,
     onDelete: (Alarm) -> Unit
 ) {
     val timePickerState = rememberTimePickerState(
@@ -73,16 +73,7 @@ fun AlarmDialog(
                 TextButton(onClick = onClose) {
                     Text("Cancel")
                 }
-                Button(onClick = {
-                    onSave(
-                        draft.copy(
-                            hour = timePickerState.hour,
-                            minute = timePickerState.minute,
-                            label = draft.label?.trim()?.ifEmpty { null },
-                            enabled = true
-                        )
-                    )
-                }) {
+                Button(onClick = { onSave(timePickerState.hour, timePickerState.minute) }) {
                     Text("OK")
                 }
             }

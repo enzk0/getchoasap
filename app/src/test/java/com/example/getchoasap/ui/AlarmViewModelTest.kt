@@ -62,11 +62,28 @@ class AlarmViewModelTest {
 
     @Test
     fun savingStoresTheAlarmAndClosesTheEditor() {
-        viewModel.edit(Alarm(hour = 7))
-        viewModel.save(Alarm(hour = 8, label = "Gym"))
+        viewModel.edit(Alarm(hour = 7, label = "Gym"))
+        viewModel.saveDraft(hour = 8, minute = 0)
 
         assertNull(viewModel.draft)
         assertEquals(listOf(Alarm(id = 1, hour = 8, label = "Gym")), dao.rows.value.values.toList())
+    }
+
+    @Test
+    fun savingTheDraftTurnsTheAlarmOnAndTidiesItsLabel() {
+        viewModel.edit(Alarm(hour = 7, label = " Gym ", enabled = false))
+        viewModel.saveDraft(hour = 8, minute = 5)
+
+        assertNull(viewModel.draft)
+        assertEquals(listOf(Alarm(id = 1, hour = 8, minute = 5, label = "Gym")), dao.rows.value.values.toList())
+    }
+
+    @Test
+    fun anEmptyLabelIsNoLabel() {
+        viewModel.edit(Alarm(hour = 7, label = "  "))
+        viewModel.saveDraft(hour = 7, minute = 0)
+
+        assertNull(dao.rows.value.values.single().label)
     }
 
     @Test
