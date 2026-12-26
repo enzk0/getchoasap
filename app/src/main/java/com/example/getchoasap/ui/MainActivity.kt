@@ -52,6 +52,7 @@ import com.example.getchoasap.stopwatch.StopwatchViewModel
 import com.example.getchoasap.theme.GetchoasapTheme
 import com.example.getchoasap.timer.TimerActivity
 import com.example.getchoasap.timer.TimerScreen
+import com.example.getchoasap.timer.TimerService
 import com.example.getchoasap.timer.TimerViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -67,6 +68,7 @@ class MainActivity : ComponentActivity() {
         )
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { getchoasapApp.timers.ringWhileOpen { TimerService.start(this@MainActivity) } }
                 combine(getchoasapApp.wakeUp.ring, getchoasapApp.timers.sounding) { ring, sounding ->
                     when {
                         ring != null -> AlarmActivity.intent(this@MainActivity)

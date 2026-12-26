@@ -225,4 +225,47 @@ class TimersTest {
         assertEquals(emptyMap<Int, Long>(), clock.scheduled)
         assertEquals(0L, timer(1).remaining(now))
     }
+    @Test
+    fun restoringJustAfterATimerEndedKeepsItsBooking() = runTest {
+        timers.add(5 * MINUTE)
+        val booked = clock.scheduled.toMap()
+        timePasses(5 * MINUTE)
+        timers.restore()
+        assertEquals(booked, clock.scheduled)
+        timers.pause(1)
+        assertEquals(booked, clock.scheduled)
+    }
+
+    @Test
+    fun aShortTimerRingsOnTimeWhileTheAppIsOpen() = runTest {
+        var started = 0
+        backgroundScope.launch { timers.ringWhileOpen { started++ } }
+        timers.add(2_000)
+        runCurrent()
+        timePasses(2_000)
+        advanceTimeBy(2_001)
+        assertEquals(listOf(1), ringingIds())
+        assertEquals(1, started)
+    }
+
+    @Test
+    fun aTimerThatWentQuietDoesNotRingAgainWhenTheAppOpens() = runTest {
+        timers.add(5 * MINUTE)
+        timePasses(6 * MINUTE)
+        backgroundScope.launch { timers.ringWhileOpen {} }
+        advanceTimeBy(MINUTE)
+        assertEquals(emptyList<Int>(), ringingIds())
+    }
+
+    @Test
+    fun aTimerPausedWhileTheAppIsOpenDoesNotRing() = runTest {
+        backgroundScope.launch { timers.ringWhileOpen {} }
+        timers.add(5_000)
+        runCurrent()
+        timePasses(1_000)
+        timers.pause(1)
+        timePasses(60_000)
+        advanceTimeBy(60_000)
+        assertEquals(emptyList<Int>(), ringingIds())
+    }
 }

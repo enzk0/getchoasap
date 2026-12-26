@@ -5,6 +5,7 @@ import com.example.getchoasap.data.Moment
 import com.example.getchoasap.data.OneAtATime
 import com.example.getchoasap.data.Timer
 import com.example.getchoasap.data.TimerDao
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 private const val EARLY_MS = 1_000L
 private const val RING_LENGTH_MS = 5 * 60_000L
@@ -73,6 +75,17 @@ class Timers(
         }
     }
 
+    suspend fun ringWhileOpen(onRing: () -> Unit) = timers.collectLatest { all ->
+        val counting = all.filter { it.isRunning && !it.isDone(now()) }
+        coroutineScope {
+            for (timer in counting) launch {
+                delay(timer.remaining(now()))
+                rang(timer.id)
+                onRing()
+            }
+        }
+    }
+
     fun beQuiet() {
         _ringing.value = emptyList()
     }
@@ -95,10 +108,10 @@ class Timers(
     }
 
     private fun sync(timer: Timer, now: Moment) {
-        if (timer.isRunning && !timer.isDone(now)) {
-            clock.set(timer.id, now.wallMs + timer.remaining(now))
-        } else {
+        if (!timer.isRunning) {
             clock.cancel(timer.id)
+        } else if (!timer.isDone(now)) {
+            clock.set(timer.id, now.wallMs + timer.remaining(now))
         }
     }
 
