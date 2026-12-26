@@ -1,6 +1,8 @@
 package com.example.getchoasap.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -19,9 +21,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.getchoasap.getchoasapApp
+
+private const val ANSWERED = "answered"
 
 private val neededPermissions = buildList {
     add(Manifest.permission.CAMERA)
@@ -37,15 +42,15 @@ fun AskForPermissions() {
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
+        val answered = activity.rememberAnswered()
         blocked = results.filterValues { granted -> !granted }.keys
-            .filterNot { activity.shouldShowRequestPermissionRationale(it) }
+            .filter { it in answered && !activity.shouldShowRequestPermissionRationale(it) }
     }
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         blocked = emptyList()
-        val missing = neededPermissions.filter {
-            ContextCompat.checkSelfPermission(activity, it) != PackageManager.PERMISSION_GRANTED
-        }
+        activity.rememberAnswered()
+        val missing = neededPermissions.filterNot { activity.isGranted(it) }
         val app = activity.getchoasapApp
         val nothingRinging = app.wakeUp.ring.value == null && app.timers.ringing.value.isEmpty()
         if (missing.isNotEmpty() && nothingRinging) launcher.launch(missing.toTypedArray())
@@ -66,6 +71,17 @@ fun AskForPermissions() {
             onClose = { blocked = emptyList() }
         )
     }
+}
+
+private fun Activity.isGranted(permission: String): Boolean =
+    ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+private fun Activity.rememberAnswered(): Set<String> {
+    val saved = getSharedPreferences("permissions", Context.MODE_PRIVATE)
+    val answered = saved.getStringSet(ANSWERED, null).orEmpty() +
+        neededPermissions.filter { isGranted(it) || shouldShowRequestPermissionRationale(it) }
+    saved.edit { putStringSet(ANSWERED, answered) }
+    return answered
 }
 
 @Composable
