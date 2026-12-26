@@ -1,0 +1,182 @@
+package com.example.getchoasap.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.getchoasap.R
+import com.example.getchoasap.data.Alarm
+import com.example.getchoasap.data.Streak
+import com.example.getchoasap.theme.GetchoasapTheme
+import java.time.DayOfWeek
+import java.time.LocalTime
+
+@Composable
+private fun AlarmRow(alarm: Alarm, onSave: (Alarm) -> Unit, onClick: (Alarm) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(alarm) }
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = alarm.timeText,
+                    style = MaterialTheme.typography.displaySmallEmphasized,
+                    modifier = Modifier.alignByBaseline()
+                )
+                Text(
+                    text = alarm.period,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.alignByBaseline()
+                )
+            }
+            AlarmDetails(label = alarm.label, repeatText = alarm.repeatText)
+        }
+        Switch(
+            checked = alarm.enabled,
+            onCheckedChange = { isOn -> onSave(alarm.copy(enabled = isOn)) }
+        )
+    }
+}
+
+@Composable
+private fun AlarmDetails(label: String?, repeatText: String) {
+    val style = MaterialTheme.typography.bodyMedium
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (label != null) {
+            Text(text = "$label,", style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Text(text = repeatText, style = style, color = color)
+    }
+}
+
+@Composable
+private fun AlarmList(
+    alarms: List<Alarm>,
+    streak: Streak,
+    modifier: Modifier = Modifier,
+    onSave: (Alarm) -> Unit,
+    onClick: (Alarm) -> Unit
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(bottom = 88.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        item {
+            CurrentTimeClock(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp))
+        }
+        streakTextOf(streak)?.let { text ->
+            item {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+        }
+        items(alarms, key = { it.id }) { alarm ->
+            AlarmRow(alarm, onSave, onClick)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AlarmListScreen(
+    alarms: List<Alarm>,
+    streak: Streak,
+    draft: Alarm?,
+    onEdit: (Alarm) -> Unit,
+    onClose: () -> Unit,
+    onSaveDraft: (hour: Int, minute: Int) -> Unit,
+    onSave: (Alarm) -> Unit,
+    onDelete: (Alarm) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (draft != null) {
+        AlarmDialog(
+            draft = draft,
+            onEdit = onEdit,
+            onClose = onClose,
+            onSave = onSaveDraft,
+            onDelete = onDelete
+        )
+    }
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(title = { Text(stringResource(R.string.app_name), modifier = Modifier.padding(start = 8.dp)) })
+        },
+        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    val now = LocalTime.now()
+                    onEdit(Alarm(hour = now.hour, minute = now.minute))
+                },
+                shape = CircleShape
+            ) {
+                Icon(painter = painterResource(R.drawable.ic_add), contentDescription = "Add alarm")
+            }
+        }
+    ) { innerPadding ->
+        AlarmList(
+            alarms = alarms,
+            streak = streak,
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            onSave = onSave,
+            onClick = onEdit
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AlarmListScreenPreview() {
+    GetchoasapTheme {
+        AlarmListScreen(
+            alarms = listOf(
+                Alarm(id = 1, hour = 6, minute = 30, label = "Gym", days = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
+                Alarm(id = 2, hour = 13, minute = 5, enabled = false)
+            ),
+            streak = Streak(days = 4, charges = 1),
+            draft = null,
+            onEdit = {},
+            onClose = {},
+            onSaveDraft = { _, _ -> },
+            onSave = {},
+            onDelete = {}
+        )
+    }
+}
