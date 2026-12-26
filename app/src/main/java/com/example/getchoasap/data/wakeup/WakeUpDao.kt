@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.wakeup
 
 import androidx.room.Dao
 import androidx.room.Insert

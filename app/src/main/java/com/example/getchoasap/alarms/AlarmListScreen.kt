@@ -30,8 +30,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.getchoasap.R
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.Streak
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.wakeup.Streak
 import com.example.getchoasap.theme.GetchoasapTheme
 import java.time.DayOfWeek
 import java.time.LocalTime

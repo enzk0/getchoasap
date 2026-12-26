@@ -1,9 +1,9 @@
 package com.example.getchoasap.wakeup
 
 import com.example.getchoasap.challenge.ChallengeState
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.ChallengeType
-import com.example.getchoasap.data.randomOther
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.ChallengeType
+import com.example.getchoasap.data.alarm.randomOther
 import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow

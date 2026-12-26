@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.alarm
 
 import androidx.room.Dao
 import androidx.room.Delete

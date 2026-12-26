@@ -3,7 +3,7 @@ package com.example.getchoasap
 import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
-import com.example.getchoasap.data.Moment
+import com.example.getchoasap.data.time.Moment
 
 class PhoneTime(context: Context) {
     private val bootCount by lazy {

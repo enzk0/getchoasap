@@ -9,9 +9,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.getchoasap.GetchoasapApp
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.AlarmRepository
-import com.example.getchoasap.data.Streak
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.AlarmRepository
+import com.example.getchoasap.data.wakeup.Streak
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn

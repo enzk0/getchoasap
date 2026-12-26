@@ -1,8 +1,8 @@
 package com.example.getchoasap.stopwatch
 
-import com.example.getchoasap.data.Moment
-import com.example.getchoasap.data.Stopwatch
 import com.example.getchoasap.data.TestStopwatchDao
+import com.example.getchoasap.data.time.Moment
+import com.example.getchoasap.data.time.Stopwatch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

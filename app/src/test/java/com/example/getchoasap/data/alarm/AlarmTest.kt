@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.alarm
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

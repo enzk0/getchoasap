@@ -1,10 +1,10 @@
 package com.example.getchoasap.timer
 
-import com.example.getchoasap.data.AlarmClock
-import com.example.getchoasap.data.Moment
 import com.example.getchoasap.data.OneAtATime
-import com.example.getchoasap.data.Timer
-import com.example.getchoasap.data.TimerDao
+import com.example.getchoasap.data.alarm.AlarmClock
+import com.example.getchoasap.data.time.Moment
+import com.example.getchoasap.data.time.Timer
+import com.example.getchoasap.data.time.TimerDao
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

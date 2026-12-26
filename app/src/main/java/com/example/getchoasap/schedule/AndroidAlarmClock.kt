@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.example.getchoasap.data.AlarmClock
+import com.example.getchoasap.data.alarm.AlarmClock
 import com.example.getchoasap.openAppIntent
 
 class AndroidAlarmClock(

@@ -8,6 +8,15 @@ import androidx.room.TypeConverters
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.ZonedDateTime
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.AlarmDao
+import com.example.getchoasap.data.time.Stopwatch
+import com.example.getchoasap.data.time.StopwatchDao
+import com.example.getchoasap.data.time.Timer
+import com.example.getchoasap.data.time.TimerDao
+import com.example.getchoasap.data.wakeup.HistoryEntry
+import com.example.getchoasap.data.wakeup.SavedWakeUp
+import com.example.getchoasap.data.wakeup.WakeUpDao
 
 @Database(
     entities = [Alarm::class, HistoryEntry::class, SavedWakeUp::class, Stopwatch::class, Timer::class],

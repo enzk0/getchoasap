@@ -2,8 +2,8 @@ package com.example.getchoasap.wakeup
 
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.UnavailableReason
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.ChallengeType
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.ChallengeType
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

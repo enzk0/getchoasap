@@ -2,12 +2,12 @@ package com.example.getchoasap.wakeup
 
 import com.example.getchoasap.challenge.ChallengeState
 import com.example.getchoasap.challenge.UnavailableReason
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.ChallengeChoice
-import com.example.getchoasap.data.ChallengeType
-import com.example.getchoasap.data.Ending
-import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.TestWakeUpDao
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.ChallengeChoice
+import com.example.getchoasap.data.alarm.ChallengeType
+import com.example.getchoasap.data.wakeup.Ending
+import com.example.getchoasap.data.wakeup.HistoryEntry
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime

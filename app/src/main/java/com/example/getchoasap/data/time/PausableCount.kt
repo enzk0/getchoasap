@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.time
 
 import androidx.room.Embedded
 

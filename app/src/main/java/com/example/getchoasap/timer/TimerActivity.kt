@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import com.example.getchoasap.data.Timer
+import com.example.getchoasap.data.time.Timer
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.ringing.AlarmActivity
 import com.example.getchoasap.stayOnOverLockScreen

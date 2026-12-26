@@ -1,11 +1,11 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.alarm
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 
-class AlarmClockTest {
+class NextTriggerTest {
     private val sevenAm = Alarm(hour = 7, minute = 0)
 
     @Test

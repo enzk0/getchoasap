@@ -1,8 +1,9 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.wakeup
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.time.LocalDateTime
+import com.example.getchoasap.data.alarm.ChallengeType
 
 @Entity
 data class HistoryEntry(

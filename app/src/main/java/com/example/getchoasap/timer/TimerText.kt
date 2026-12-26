@@ -1,6 +1,6 @@
 package com.example.getchoasap.timer
 
-import com.example.getchoasap.data.Timer
+import com.example.getchoasap.data.time.Timer
 import java.util.Locale
 
 val Timer.name: String

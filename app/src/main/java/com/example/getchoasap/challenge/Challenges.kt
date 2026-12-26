@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.getchoasap.challenge.math.MathPanel
 import com.example.getchoasap.challenge.motion.MotionPanel
-import com.example.getchoasap.data.ChallengeType
+import com.example.getchoasap.data.alarm.ChallengeType
 
 val ChallengeType.title: String
     get() = when (this) {

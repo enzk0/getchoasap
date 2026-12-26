@@ -2,15 +2,15 @@ package com.example.getchoasap.wakeup
 
 import android.os.SystemClock
 import com.example.getchoasap.challenge.ChallengeState
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.ChallengeType
-import com.example.getchoasap.data.Ending
-import com.example.getchoasap.data.HistoryEntry
 import com.example.getchoasap.data.OneAtATime
-import com.example.getchoasap.data.SavedWakeUp
-import com.example.getchoasap.data.Streak
-import com.example.getchoasap.data.WakeUpDao
-import com.example.getchoasap.data.streakOf
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.ChallengeType
+import com.example.getchoasap.data.wakeup.Ending
+import com.example.getchoasap.data.wakeup.HistoryEntry
+import com.example.getchoasap.data.wakeup.SavedWakeUp
+import com.example.getchoasap.data.wakeup.Streak
+import com.example.getchoasap.data.wakeup.WakeUpDao
+import com.example.getchoasap.data.wakeup.streakOf
 import java.time.ZonedDateTime
 import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow

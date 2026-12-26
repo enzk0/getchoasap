@@ -1,6 +1,6 @@
 package com.example.getchoasap.timer
 
-import com.example.getchoasap.data.Timer
+import com.example.getchoasap.data.time.Timer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

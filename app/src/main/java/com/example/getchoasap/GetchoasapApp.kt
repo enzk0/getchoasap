@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.room.Room
 import com.example.getchoasap.data.AlarmDatabase
-import com.example.getchoasap.data.AlarmRepository
+import com.example.getchoasap.data.alarm.AlarmRepository
 import com.example.getchoasap.ringing.AlarmReceiver
 import com.example.getchoasap.ringing.AndroidWakeUpNotices
 import com.example.getchoasap.schedule.AndroidAlarmClock

@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.alarm
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -13,6 +13,8 @@ import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import com.example.getchoasap.data.TestAlarmClock
+import com.example.getchoasap.data.TestAlarmDao
 
 class AlarmRepositoryTest {
     private val dao = TestAlarmDao()

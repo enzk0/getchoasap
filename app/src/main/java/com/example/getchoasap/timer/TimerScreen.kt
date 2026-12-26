@@ -32,9 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.getchoasap.R
-import com.example.getchoasap.data.Moment
-import com.example.getchoasap.data.PausableCount
-import com.example.getchoasap.data.Timer
+import com.example.getchoasap.data.time.Moment
+import com.example.getchoasap.data.time.PausableCount
+import com.example.getchoasap.data.time.Timer
 import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.delay
 

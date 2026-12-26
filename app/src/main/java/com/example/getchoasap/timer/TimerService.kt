@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.getchoasap.NotificationIds
 import com.example.getchoasap.R
-import com.example.getchoasap.data.Timer
+import com.example.getchoasap.data.time.Timer
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.sound.AlarmSound
 import kotlinx.coroutines.Job

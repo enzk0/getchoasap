@@ -6,6 +6,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.AlarmClock
+import com.example.getchoasap.data.alarm.AlarmDao
+import com.example.getchoasap.data.time.Stopwatch
+import com.example.getchoasap.data.time.StopwatchDao
+import com.example.getchoasap.data.time.Timer
+import com.example.getchoasap.data.time.TimerDao
+import com.example.getchoasap.data.wakeup.HistoryEntry
+import com.example.getchoasap.data.wakeup.SavedWakeUp
+import com.example.getchoasap.data.wakeup.WakeUpDao
 
 class TestAlarmClock : AlarmClock {
     val scheduled = mutableMapOf<Int, Long>()

@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.time
 
 data class Moment(val elapsedMs: Long, val wallMs: Long, val bootCount: Int) {
     fun since(earlier: Moment): Long =

@@ -1,4 +1,4 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.wakeup
 
 private const val DAYS_PER_CHARGE = 3
 

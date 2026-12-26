@@ -32,10 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.getchoasap.data.Lap
-import com.example.getchoasap.data.Moment
-import com.example.getchoasap.data.PausableCount
-import com.example.getchoasap.data.Stopwatch
+import com.example.getchoasap.data.time.Lap
+import com.example.getchoasap.data.time.Moment
+import com.example.getchoasap.data.time.PausableCount
+import com.example.getchoasap.data.time.Stopwatch
 import com.example.getchoasap.theme.GetchoasapTheme
 
 private const val DIGIT_WIDTH = 0.74f

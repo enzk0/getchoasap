@@ -1,6 +1,6 @@
 package com.example.getchoasap.alarms
 
-import com.example.getchoasap.data.Streak
+import com.example.getchoasap.data.wakeup.Streak
 
 fun streakTextOf(streak: Streak): String? {
     if (streak.days == 0 && streak.charges == 0) return null

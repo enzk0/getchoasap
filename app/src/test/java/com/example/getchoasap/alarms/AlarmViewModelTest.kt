@@ -1,10 +1,10 @@
 package com.example.getchoasap.alarms
 
-import com.example.getchoasap.data.Alarm
-import com.example.getchoasap.data.AlarmRepository
-import com.example.getchoasap.data.Streak
 import com.example.getchoasap.data.TestAlarmClock
 import com.example.getchoasap.data.TestAlarmDao
+import com.example.getchoasap.data.alarm.Alarm
+import com.example.getchoasap.data.alarm.AlarmRepository
+import com.example.getchoasap.data.wakeup.Streak
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking

@@ -1,11 +1,6 @@
-package com.example.getchoasap.data
+package com.example.getchoasap.data.alarm
 
 import java.time.LocalDateTime
-
-interface AlarmClock {
-    fun set(id: Int, triggerAtMillis: Long)
-    fun cancel(id: Int)
-}
 
 fun nextTrigger(alarm: Alarm, now: LocalDateTime): LocalDateTime {
     val today = now.toLocalDate().atTime(alarm.hour, alarm.minute)

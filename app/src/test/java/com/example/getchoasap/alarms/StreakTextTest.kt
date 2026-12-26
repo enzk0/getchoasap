@@ -1,6 +1,6 @@
 package com.example.getchoasap.alarms
 
-import com.example.getchoasap.data.Streak
+import com.example.getchoasap.data.wakeup.Streak
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
