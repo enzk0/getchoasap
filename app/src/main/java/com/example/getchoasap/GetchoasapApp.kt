@@ -58,7 +58,8 @@ class GetchoasapApp : Application() {
     }
 
     suspend fun deleteUnusedRingtones() = withContext(Dispatchers.IO) {
-        val used = alarmRepository.alarms.first().mapNotNull { alarm -> alarm.ringtone?.toUri()?.lastPathSegment }
+        val snoozed = database.wakeUpDao().get()?.alarm
+        val used = (alarmRepository.alarms.first() + listOfNotNull(snoozed)).mapNotNull { alarm -> alarm.ringtone?.toUri()?.lastPathSegment }
         ownRingtones.deleteUnused(used.toSet())
     }
 }
