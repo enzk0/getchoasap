@@ -46,6 +46,8 @@ import com.example.getchoasap.data.Alarm
 import com.example.getchoasap.data.Streak
 import com.example.getchoasap.getchoasapApp
 import com.example.getchoasap.ringing.AlarmActivity
+import com.example.getchoasap.stopwatch.StopwatchScreen
+import com.example.getchoasap.stopwatch.StopwatchViewModel
 import com.example.getchoasap.theme.GetchoasapTheme
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -68,21 +70,43 @@ class MainActivity : ComponentActivity() {
         setContent {
             GetchoasapTheme {
                 AskForPermissions()
-                val viewModel: AlarmViewModel = viewModel(factory = AlarmViewModel.Factory)
-                val alarms by viewModel.alarms.collectAsState()
-                val streak by viewModel.streak.collectAsState()
-                AlarmScreen(
-                    alarms = alarms,
-                    streak = streak,
-                    draft = viewModel.draft,
-                    onEdit = viewModel::edit,
-                    onClose = viewModel::closeEditor,
-                    onSave = viewModel::save,
-                    onDelete = viewModel::delete
-                )
+                val alarmViewModel: AlarmViewModel = viewModel(factory = AlarmViewModel.Factory)
+                MainTabs { tab ->
+                    when (tab) {
+                        MainTab.ALARM -> AlarmTab(alarmViewModel)
+                        MainTab.STOPWATCH -> StopwatchTab()
+                    }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun AlarmTab(viewModel: AlarmViewModel) {
+    val alarms by viewModel.alarms.collectAsState()
+    val streak by viewModel.streak.collectAsState()
+    AlarmScreen(
+        alarms = alarms,
+        streak = streak,
+        draft = viewModel.draft,
+        onEdit = viewModel::edit,
+        onClose = viewModel::closeEditor,
+        onSave = viewModel::save,
+        onDelete = viewModel::delete
+    )
+}
+
+@Composable
+private fun StopwatchTab() {
+    val viewModel: StopwatchViewModel = viewModel()
+    StopwatchScreen(
+        stopwatch = viewModel.stopwatch,
+        onStart = viewModel::start,
+        onPause = viewModel::pause,
+        onLap = viewModel::lap,
+        onReset = viewModel::reset
+    )
 }
 
 @Composable
