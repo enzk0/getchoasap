@@ -46,9 +46,15 @@ class WakeUp(
 
     suspend fun startChallenge(ring: Ring) = changeIfCurrent(ring) {
         if (!ring.challengeStarted.value) {
+            saveRinging(ring, RING_LENGTH_MS, ring.challenge.value)
             ring.startChallenge(elapsedMs())
-            saveRinging(ring)
         }
+    }
+
+    suspend fun switchChallenge(ring: Ring) = changeIfCurrent(ring) {
+        val other = ring.otherChallenge()
+        saveRinging(ring, startedChallenge = other)
+        ring.switchTo(other)
     }
 
     suspend fun report(ring: Ring, type: ChallengeType, state: ChallengeState) {
@@ -102,16 +108,22 @@ class WakeUp(
     }
 
     private suspend fun continueRinging(saved: SavedWakeUp) {
-        beginRing(saved.alarm, saved.firstRing, saved.snoozesUsed + 1)
+        val fallback = if (saved.startedChallenge != null) ChallengeType.MATH else null
+        beginRing(saved.alarm, saved.firstRing, saved.snoozesUsed + 1, fallback)
     }
 
-    private suspend fun beginRing(alarm: Alarm, firstRing: ZonedDateTime, snoozesUsed: Int) {
+    private suspend fun beginRing(
+        alarm: Alarm,
+        firstRing: ZonedDateTime,
+        snoozesUsed: Int,
+        fallback: ChallengeType? = null
+    ) {
         val ring = Ring(
             alarm = alarm,
             firstRing = firstRing,
             snoozesUsed = snoozesUsed,
             snoozesLeft = DEFAULT_SNOOZES + streak.first().charges - snoozesUsed,
-            firstChallenge = alarm.challenge.type ?: ChallengeType.entries.random(random),
+            firstChallenge = fallback ?: alarm.challenge.type ?: ChallengeType.entries.random(random),
             startedMs = elapsedMs(),
             random = random
         )
@@ -120,10 +132,14 @@ class WakeUp(
         _ring.value = ring
     }
 
-    private suspend fun saveRinging(ring: Ring) {
-        val endsAt = nowMs() + RING_LENGTH_MS
+    private suspend fun saveRinging(
+        ring: Ring,
+        untilGiveUpMs: Long = ring.untilGiveUp(elapsedMs()),
+        startedChallenge: ChallengeType? = ring.challenge.value.takeIf { ring.challengeStarted.value }
+    ) {
+        val endsAt = nowMs() + untilGiveUpMs
         val nextRingAt = if (ring.snoozesUsed < DEFAULT_SNOOZES) endsAt + SNOOZE_MS else null
-        saveAndBook(ring.saved(endsAt, nextRingAt))
+        saveAndBook(ring.saved(endsAt, nextRingAt).copy(startedChallenge = startedChallenge))
     }
 
     private suspend fun endRingQuietly(ring: Ring) {

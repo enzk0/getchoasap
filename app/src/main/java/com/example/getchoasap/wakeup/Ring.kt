@@ -42,8 +42,10 @@ class Ring(
         challengeUnavailable = state is ChallengeState.Unavailable
     }
 
-    fun switchChallenge() {
-        _challenge.value = ChallengeType.entries.randomOther(challenge.value, random)
+    fun otherChallenge(): ChallengeType = ChallengeType.entries.randomOther(challenge.value, random)
+
+    fun switchTo(other: ChallengeType) {
+        _challenge.value = other
         challengeUnavailable = false
     }
 

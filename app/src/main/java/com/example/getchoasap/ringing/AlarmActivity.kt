@@ -76,7 +76,7 @@ class AlarmActivity : ComponentActivity() {
             snoozesLeft = ring.snoozesLeft,
             onStartChallenge = { change { startChallenge(ring) } },
             onSnooze = { change { snooze(ring) } },
-            onSwitchChallenge = ring::switchChallenge,
+            onSwitchChallenge = { change { switchChallenge(ring) } },
             onStop = { change { stop(ring) } },
             challenge = { modifier ->
                 ChallengePanel(

@@ -522,13 +522,59 @@ class WakeUpTest {
     fun aLateReportFromTheOtherChallengeIsIgnored() = runTest {
         wakeUp.start(seven)
         val ring = wakeUp.ring.value!!
-        ring.switchChallenge()
+        wakeUp.switchChallenge(ring)
         wakeUp.report(ring, ChallengeType.MOTION, ChallengeState.Measuring(1f))
         assertEquals(ring, wakeUp.ring.value)
         wakeUp.report(ring, ChallengeType.MOTION, ChallengeState.Unavailable(UnavailableReason.DETECTION_FAILING))
         wakeUp.stop(ring)
         assertEquals(Ending.WAITED, history.single().ending)
     }
+    private suspend fun crashAndRingAgain(): Ring {
+        pass(10)
+        val restarted = newProcess()
+        restarted.ringAgain()
+        return restarted.ring.value!!
+    }
+
+    @Test
+    fun aChallengeThatNeverEndedIsFollowedByMath() = runTest {
+        wakeUp.start(seven)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        assertEquals(ChallengeType.MATH, crashAndRingAgain().challenge.value)
+    }
+
+    @Test
+    fun switchingKeepsTheTimeLeftAndIsSavedToo() = runTest {
+        wakeUp.start(seven.copy(challenge = ChallengeChoice.MATH))
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        pass(2)
+        wakeUp.switchChallenge(wakeUp.ring.value!!)
+        assertEquals(ChallengeType.MOTION, dao.saved?.startedChallenge)
+        assertEquals(minutesFromStart(10), nextRing.bookedAt)
+    }
+
+    @Test
+    fun aRingKilledBeforeItsChallengeStartedKeepsTheChallenge() = runTest {
+        wakeUp.start(seven)
+        assertEquals(ChallengeType.MOTION, crashAndRingAgain().challenge.value)
+    }
+
+    @Test
+    fun aSnoozedChallengeStaysTheSame() = runTest {
+        wakeUp.start(seven)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        wakeUp.snooze(wakeUp.ring.value!!)
+        assertEquals(ChallengeType.MOTION, crashAndRingAgain().challenge.value)
+    }
+
+    @Test
+    fun openingTheAppAfterACrashStillLeadsToMath() = runTest {
+        wakeUp.start(seven)
+        wakeUp.startChallenge(wakeUp.ring.value!!)
+        newProcess().restore()
+        assertEquals(ChallengeType.MATH, crashAndRingAgain().challenge.value)
+    }
+
 }
 
 class TestNextRingClock : NextRingClock {

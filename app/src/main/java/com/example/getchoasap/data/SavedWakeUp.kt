@@ -17,4 +17,5 @@ data class SavedWakeUp(
     val snoozesUsed: Int,
     val ringEndsAt: Long,
     val nextRingAt: Long?,
+    val startedChallenge: ChallengeType? = null,
 )

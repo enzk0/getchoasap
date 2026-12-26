@@ -63,11 +63,11 @@ class RingTest {
     fun switchingGoesToTheOtherChallengeAndKeepsTheWait() {
         ring.startChallenge(100_000)
         ring.report(ChallengeState.Unavailable(UnavailableReason.CAMERA_FAILED))
-        ring.switchChallenge()
+        ring.switchTo(ring.otherChallenge())
         assertEquals(ChallengeType.MATH, ring.challenge.value)
         assertFalse(ring.challengeUnavailable)
         assertEquals(20_000L, ring.untilStop(110_000))
-        ring.switchChallenge()
+        ring.switchTo(ring.otherChallenge())
         assertEquals(ChallengeType.MOTION, ring.challenge.value)
     }
 }
