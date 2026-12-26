@@ -10,14 +10,15 @@ import java.time.LocalDateTime
 import java.time.ZonedDateTime
 
 @Database(
-    entities = [Alarm::class, HistoryEntry::class, SavedWakeUp::class, Stopwatch::class],
-    version = 7,
+    entities = [Alarm::class, HistoryEntry::class, SavedWakeUp::class, Stopwatch::class, Timer::class],
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
-        AutoMigration(from = 6, to = 7)
+        AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8)
     ]
 )
 @TypeConverters(Converters::class)
@@ -25,6 +26,7 @@ abstract class AlarmDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun wakeUpDao(): WakeUpDao
     abstract fun stopwatchDao(): StopwatchDao
+    abstract fun timerDao(): TimerDao
 }
 
 class Converters {
